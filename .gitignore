@@ -1,0 +1,9 @@
+# 运行时与构建产物（不进仓库）
+_runtime/
+dist/
+build_pyi/
+data/
+Download/
+*.pyc
+__pycache__/
+.spec
