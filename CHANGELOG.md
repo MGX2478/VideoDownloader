@@ -18,36 +18,36 @@ The first release of the rebranded **VideoDownloader**. Version numbering restar
 - Auto-update system backed by GitHub Releases (download → replace → clean old files → restart, preserving `data/` and `Download/`)
 - Headless JSON CLI
 
-## History (pre-rebrand internal versions, Chinese notes)
+## History (pre-rebrand internal versions)
 
 <details>
-<summary>v3.2.0 — 自动更新系统</summary>
+<summary>v3.2.0 — Auto-update system</summary>
 
-- 启动静默检查 GitHub Release（24 小时一次）+「关于」页手动检查
-- 更新流程：确认 → 下载（带进度）→ 替换 → 清理旧版（保留 data 与 Download）→ 自动重启
+- Silent GitHub Release check on startup (once per 24h) plus a manual "Check for updates" button on the About page
+- Update flow: confirm → download (with progress) → replace → clean up old files (keeping `data/` and `Download/`) → automatic restart
 </details>
 
 <details>
-<summary>v3.1.0 — 国内长视频平台</summary>
+<summary>v3.1.0 — CN premium platforms</summary>
 
-- 腾讯视频 / 爱奇艺 / 芒果TV / 优酷链接识别与下载；会员内容使用自己的会员账号 Cookie
-- 优酷 yt-dlp 风控时自动切换 you-get 兜底（HLS 由 ffmpeg 合并 MP4）
+- Tencent Video / iQIYI / MGTV / Youku link recognition and downloads; member content authenticated with the user's own cookies
+- Automatic you-get fallback for Youku when yt-dlp is rate-limited (HLS merged to MP4 via ffmpeg)
 </details>
 
 <details>
-<summary>v3.0.0 — 更名与 YouTube</summary>
+<summary>v3.0.0 — Rebrand and YouTube</summary>
 
-- YouTube 下载（watch/youtu.be/shorts/live/playlist），分辨率选择，代理设置
-- 异常诊断：data/error.log
+- YouTube downloads (watch / youtu.be / shorts / live / playlist) with resolution picker and proxy settings
+- Diagnostics: unhandled exceptions written to data/error.log
 </details>
 
 <details>
-<summary>v2.0.0 — 首个定制版</summary>
+<summary>v2.0.0 — First customized build</summary>
 
-- 已购课程识别与下载（cheese ss/ep、「我的课程」批量）
-- 多线程分片 + 断点续传 + 智能跳过 + 命名模板
-- 收藏夹 / 合集 / UP 主批量解析；JSON CLI
-- 经典顶部标签页界面、浅/深主题
+- Purchased-course recognition and downloads (cheese ss/ep, "My Courses" batch tab)
+- Multi-threaded chunked downloads + checkpoint resume + smart skip + naming templates
+- Favorites / collections / uploader batch parsing; JSON CLI
+- Classic top-tab UI, light/dark themes
 </details>
 
 ## Acknowledgements
