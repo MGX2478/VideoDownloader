@@ -4,6 +4,7 @@ import os
 from PySide6 import QtCore, QtWidgets
 
 import config
+from i18n import tr
 from core import engine, naming
 from ui.widgets import Card, TaskCard
 
@@ -54,15 +55,15 @@ class DownloadPage(QtWidgets.QWidget):
         root.setSpacing(14)
 
         header = QtWidgets.QHBoxLayout()
-        title = QtWidgets.QLabel("下载队列")
+        title = QtWidgets.QLabel(tr("下载队列"))
         title.setObjectName("sectionTitle")
-        self.lbl_summary = QtWidgets.QLabel("暂无任务")
+        self.lbl_summary = QtWidgets.QLabel(tr("暂无任务"))
         self.lbl_summary.setObjectName("muted")
         header.addWidget(title)
         header.addWidget(self.lbl_summary, 1)
 
-        self.btn_open = QtWidgets.QPushButton("打开下载目录")
-        self.btn_clear = QtWidgets.QPushButton("清空已完成")
+        self.btn_open = QtWidgets.QPushButton(tr("打开下载目录"))
+        self.btn_clear = QtWidgets.QPushButton(tr("清空已完成"))
         self.btn_open.clicked.connect(self.open_folder)
         self.btn_clear.clicked.connect(self.clear_finished)
         header.addWidget(self.btn_open)
@@ -93,12 +94,12 @@ class DownloadPage(QtWidgets.QWidget):
         added = 0
         for data in task_dicts:
             ep = data.get("episode") or {}
-            name = ep.get("name") or data.get("name") or "未命名"
+            name = ep.get("name") or data.get("name") or tr("未命名")
             parent = data.get("parent_title") or ep.get("title") or ""
             card = TaskCard(self)
             card.title.setText("{}  ·  {}".format(parent, name) if parent else name)
             card.set_task_state("queued")
-            card.update_status("等待中")
+            card.update_status(tr("等待中"))
             card.pause_requested.connect(lambda t=data: self.pause_task(t))
             card.resume_requested.connect(lambda t=data: self.resume_task(t))
             card.restart_requested.connect(lambda t=data: self.restart_task(t))
@@ -142,7 +143,7 @@ class DownloadPage(QtWidgets.QWidget):
     def _on_status(self, data, msg):
         entry = data.get("_entry")
         if entry:
-            entry["widget"].update_status(msg)
+            entry["widget"].update_status(tr(msg))
 
     def _on_progress(self, data, done, total, speed, eta):
         entry = data.get("_entry")
@@ -169,7 +170,7 @@ class DownloadPage(QtWidgets.QWidget):
             entry["data"]["force"] = True
             entry["state"] = "queued"
             entry["widget"].set_task_state("queued")
-            entry["widget"].update_status("重新开始")
+            entry["widget"].update_status(tr("重新开始"))
             entry["widget"].update_progress(0, 0)
             return
         state = {
@@ -182,7 +183,7 @@ class DownloadPage(QtWidgets.QWidget):
         entry["state"] = state
         entry["widget"].set_task_state(state)
         if message:
-            entry["widget"].update_status(message)
+            entry["widget"].update_status(tr(message))
         if state in ("completed", "skipped") and data.get("_output_files"):
             self.task_completed.emit(state, data["_output_files"])
         self._update_summary()
@@ -205,7 +206,7 @@ class DownloadPage(QtWidgets.QWidget):
         if entry and entry["state"] == "paused":
             entry["state"] = "queued"
             entry["widget"].set_task_state("queued")
-            entry["widget"].update_status("等待中")
+            entry["widget"].update_status(tr("等待中"))
             self._update_summary()
 
     def restart_task(self, data):
@@ -218,13 +219,13 @@ class DownloadPage(QtWidgets.QWidget):
             entry["pending"] = "restart"
             entry["state"] = "restarting"
             entry["widget"].set_task_state("running")
-            entry["widget"].update_status("正在重启…")
+            entry["widget"].update_status(tr("正在重启…"))
             return
         self._remove_partial(data)
         entry["state"] = "queued"
         data["force"] = True
         entry["widget"].set_task_state("queued")
-        entry["widget"].update_status("重新开始")
+        entry["widget"].update_status(tr("重新开始"))
         entry["widget"].update_progress(0, 0)
         self._update_summary()
 
@@ -281,7 +282,7 @@ class DownloadPage(QtWidgets.QWidget):
         done = sum(1 for t in self.tasks if t["state"] in ("completed", "skipped"))
         queued = sum(1 for t in self.tasks if t["state"] == "queued")
         self.lbl_summary.setText(
-            "共 {} 项  ·  进行中 {}  ·  排队 {}  ·  已完成 {}".format(len(self.tasks), running, queued, done)
+            tr("共 {} 项  ·  进行中 {}  ·  排队 {}  ·  已完成 {}").format(len(self.tasks), running, queued, done)
         )
 
     def shutdown(self):

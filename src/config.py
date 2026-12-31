@@ -13,7 +13,7 @@ from vendor.Lib.bili_api.utils.passport import (
     gen_key,
 )
 
-__version__ = "3.2.0"
+__version__ = "1.0"
 __author__ = "MGX"
 
 _LOCK = threading.RLock()
@@ -72,6 +72,7 @@ DEFAULTS = {
     "vod_cookiefile": "",
     "cookies_from_browser": "",
     "theme": "light",
+    "language": "zh",               # UI language: zh / en
 }
 
 

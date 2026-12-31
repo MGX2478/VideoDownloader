@@ -1,4 +1,4 @@
-"""视频下载器 (Video Downloader, MGX Edition) entry point (GUI or --headless CLI)."""
+"""VideoDownloader (MGX Edition) entry point (GUI or --headless CLI)."""
 import os
 import sys
 import traceback
@@ -70,7 +70,7 @@ def main():
     font = app.font()
     font.setHintingPreference(QtGui.QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)
-    app.setApplicationName("视频下载器 MGX Edition")
+    app.setApplicationName("VideoDownloader")
     import config
     apply_theme(app, config.get("theme", "light"))
 
@@ -101,8 +101,8 @@ def _auto_check_update(window):
         if info:
             ret = QtWidgets.QMessageBox.question(
                 window, "发现新版本",
-                "视频下载器 v{} 现已发布 v{}\n\n是否立即更新？（下载完成后自动替换并重启）".format(
-                    config.__version__, info["version"]),
+                "VideoDownloader 有新版本 v{}（当前 v{}）\n\n是否立即更新？（下载完成后自动替换并重启）".format(
+                    info["version"], config.__version__),
             )
             if ret == QtWidgets.QMessageBox.StandardButton.Yes:
                 UpdateDialog(window).exec()

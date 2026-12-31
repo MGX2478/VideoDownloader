@@ -4,6 +4,7 @@ import os
 from PySide6 import QtCore, QtGui, QtWidgets
 
 import config
+from i18n import tr
 from core import course, parser, resolver
 from ui.widgets import AsyncFetch, Card, load_pixmap
 
@@ -16,7 +17,7 @@ class CourseCard(Card):
     def __init__(self, item, parent=None):
         super().__init__(parent)
         self.season_id = int(item.get("id") or 0)
-        self.title = item.get("title") or "未命名课程"
+        self.title = item.get("title") or tr("未命名课程")
         row = QtWidgets.QHBoxLayout(self)
         row.setContentsMargins(14, 12, 14, 12)
         row.setSpacing(14)
@@ -41,12 +42,12 @@ class CourseCard(Card):
         sub.setObjectName("muted")
         sub.setWordWrap(True)
         info.addWidget(sub)
-        meta = QtWidgets.QLabel("课程 ID: ss{}  ·  {}".format(self.season_id, item.get("update_info") or ""))
+        meta = QtWidgets.QLabel(tr("课程 ID: ss{}  ·  {}").format(self.season_id, item.get("update_info") or ""))
         meta.setObjectName("muted")
         info.addWidget(meta)
         row.addLayout(info, 1)
 
-        btn = QtWidgets.QPushButton("下载课程")
+        btn = QtWidgets.QPushButton(tr("下载课程"))
         btn.setObjectName("Primary")
         btn.setFixedWidth(96)
         btn.clicked.connect(lambda: self.download_requested.emit(self.season_id, self.title))
@@ -83,25 +84,25 @@ class CoursesPage(QtWidgets.QWidget):
         root.setSpacing(14)
 
         header = QtWidgets.QHBoxLayout()
-        title = QtWidgets.QLabel("我的已购课程")
+        title = QtWidgets.QLabel(tr("我的已购课程"))
         title.setObjectName("sectionTitle")
-        self.lbl_status = QtWidgets.QLabel("扫码登录后即可查看已购课程并批量下载")
+        self.lbl_status = QtWidgets.QLabel(tr("扫码登录后即可查看已购课程并批量下载"))
         self.lbl_status.setObjectName("muted")
         header.addWidget(title)
         header.addWidget(self.lbl_status, 1)
-        self.btn_refresh = QtWidgets.QPushButton("刷新列表")
-        self.btn_select = QtWidgets.QPushButton("全选 / 取消")
-        self.btn_download = QtWidgets.QPushButton("下载选中课程")
+        self.btn_refresh = QtWidgets.QPushButton(tr("刷新列表"))
+        self.btn_select = QtWidgets.QPushButton(tr("全选 / 取消"))
+        self.btn_download = QtWidgets.QPushButton(tr("下载选中课程"))
         self.btn_download.setObjectName("Primary")
         header.addWidget(self.btn_refresh)
         header.addWidget(self.btn_select)
         header.addWidget(self.btn_download)
         root.addLayout(header)
 
-        hint = QtWidgets.QLabel(
+        hint = QtWidgets.QLabel(tr(
             "提示：本页仅读取您自己账号下已购买的课程，不支持也未绕过任何付费鉴权。"
             "也可在「快捷下载」直接粘贴 cheese/play/ss* 或 ep* 课程链接。"
-        )
+        ))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         root.addWidget(hint)
@@ -124,9 +125,9 @@ class CoursesPage(QtWidgets.QWidget):
     def load(self):
         passport = config.get_passport()
         if passport is None:
-            self.lbl_status.setText("尚未登录，请先到「设置」扫码登录")
+            self.lbl_status.setText(tr("尚未登录，请先到「设置」扫码登录"))
             return
-        self.lbl_status.setText("正在加载已购课程…")
+        self.lbl_status.setText(tr("正在加载已购课程…"))
         self.btn_refresh.setEnabled(False)
         if self.fetch and self.fetch.isRunning():
             return
@@ -139,7 +140,7 @@ class CoursesPage(QtWidgets.QWidget):
         self.btn_refresh.setEnabled(True)
         self._clear_cards()
         if not items:
-            self.lbl_status.setText("当前账号暂无已购课程")
+            self.lbl_status.setText(tr("当前账号暂无已购课程"))
             return
         for item in items:
             if int(item.get("status") or 0) == -3:
@@ -148,12 +149,12 @@ class CoursesPage(QtWidgets.QWidget):
             card.download_requested.connect(self._download_course_by_id)
             self.layout_cards.insertWidget(self.layout_cards.count() - 1, card)
             self.cards.append(card)
-        self.lbl_status.setText("共 {} 门已购课程".format(len(self.cards)))
+        self.lbl_status.setText(tr("共 {} 门已购课程").format(len(self.cards)))
         self.courses_loaded.emit(len(self.cards))
 
     def _on_error(self, err):
         self.btn_refresh.setEnabled(True)
-        self.lbl_status.setText("加载失败：{}".format(err))
+        self.lbl_status.setText(tr("加载失败：{}").format(err))
 
     def _clear_cards(self):
         for card in self.cards:
@@ -171,10 +172,10 @@ class CoursesPage(QtWidgets.QWidget):
     def download_selected(self):
         selected = [c for c in self.cards if c.check.isChecked()]
         if not selected:
-            QtWidgets.QMessageBox.information(self, "提示", "请先勾选要下载的课程")
+            QtWidgets.QMessageBox.information(self, tr("提示"), tr("请先勾选要下载的课程"))
             return
         self.btn_download.setEnabled(False)
-        self.lbl_status.setText("正在解析 {} 门课程…".format(len(selected)))
+        self.lbl_status.setText(tr("正在解析 {} 门课程…").format(len(selected)))
         self.build_fetch = AsyncFetch(
             self._build_tasks, [(c.season_id, c.title) for c in selected], parent=self
         )
@@ -187,7 +188,7 @@ class CoursesPage(QtWidgets.QWidget):
 
     def download_selected_by_ids(self, pairs):
         self.btn_download.setEnabled(False)
-        self.lbl_status.setText("正在解析课程…")
+        self.lbl_status.setText(tr("正在解析课程…"))
         self.build_fetch = AsyncFetch(self._build_tasks, pairs, parent=self)
         self.build_fetch.finished_ok.connect(self._on_tasks_ready)
         self.build_fetch.failed.connect(self._on_tasks_error)
@@ -206,11 +207,11 @@ class CoursesPage(QtWidgets.QWidget):
                 info = resolver.resolve(src, passport)
                 ep_list = [e for e in info["episodes"] if e.get("status") == 1 or info.get("payed")]
                 if not ep_list:
-                    errors.append("{}：没有可下载的课时（可能未购买）".format(title))
+                    errors.append(tr("{}：没有可下载的课时（可能未购买）").format(title))
                     continue
                 tasks.extend(build_download_tasks(info, ep_list, settings))
             except Exception as exc:
-                errors.append("{}：{}".format(title, exc))
+                errors.append("{}: {}".format(title, exc))
         return tasks, errors
 
     def _on_tasks_ready(self, result):
@@ -218,13 +219,13 @@ class CoursesPage(QtWidgets.QWidget):
         self.btn_download.setEnabled(True)
         if tasks:
             self.download_page.push_tasks(tasks)
-            self.lbl_status.setText("已加入下载队列 {} 个课时".format(len(tasks)))
+            self.lbl_status.setText(tr("已加入下载队列 {} 个课时").format(len(tasks)))
             if errors:
-                QtWidgets.QMessageBox.warning(self, "部分课程解析失败", "\n".join(errors[:8]))
+                QtWidgets.QMessageBox.warning(self, tr("部分课程解析失败"), "\n".join(errors[:8]))
         else:
-            self.lbl_status.setText("没有可下载的课时")
-            QtWidgets.QMessageBox.warning(self, "提示", "\n".join(errors[:8]) or "所选课程没有可下载内容")
+            self.lbl_status.setText(tr("没有可下载的课时"))
+            QtWidgets.QMessageBox.warning(self, tr("提示"), "\n".join(errors[:8]) or tr("所选课程没有可下载内容"))
 
     def _on_tasks_error(self, err):
         self.btn_download.setEnabled(True)
-        self.lbl_status.setText("解析失败：{}".format(err))
+        self.lbl_status.setText(tr("解析失败：{}").format(err))

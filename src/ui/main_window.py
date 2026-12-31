@@ -1,9 +1,10 @@
-"""Classic-style main window for 视频下载器 (Video Downloader, MGX Edition)."""
+"""Classic-style main window for VideoDownloader (MGX Edition)."""
 import os
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
 import config
+from i18n import tr
 from core import naming, parser, resolver, task_factory, youtube
 from ui.about_page import AboutPage
 from ui.courses_page import CoursesPage
@@ -13,7 +14,7 @@ from ui.settings_page import SettingsPage
 from ui.theme import apply_theme
 from ui.widgets import AsyncFetch, Card, load_pixmap
 
-APP_NAME = "视频下载器"
+APP_NAME = "VideoDownloader"
 
 ICON_PATH = config.resource_path("icon/icon.png")
 PLACEHOLDER = config.resource_path("resources/placeholder.png")
@@ -39,15 +40,15 @@ class QuickDownloadPage(QtWidgets.QWidget):
         root.setSpacing(12)
 
         header = QtWidgets.QHBoxLayout()
-        title = QtWidgets.QLabel("快捷下载")
+        title = QtWidgets.QLabel(tr("快捷下载"))
         title.setObjectName("sectionTitle")
-        self.type_badge = QtWidgets.QLabel("等待输入")
+        self.type_badge = QtWidgets.QLabel(tr("等待输入"))
         self.type_badge.setObjectName("badge")
         header.addWidget(title)
         header.addWidget(self.type_badge)
         header.addStretch(1)
-        hint = QtWidgets.QLabel("支持 B 站 BV / AV / MD / EP、课程 ss/ep、收藏夹、合集、UP 主空间，"
-                                "以及 YouTube / 腾讯视频 / 爱奇艺 / 芒果TV / 优酷 链接")
+        hint = QtWidgets.QLabel(tr("支持 B 站 BV / AV / MD / EP、课程 ss/ep、收藏夹、合集、UP 主空间，"
+                                "以及 YouTube / 腾讯视频 / 爱奇艺 / 芒果TV / 优酷 链接"))
         hint.setObjectName("muted")
         header.addWidget(hint)
         root.addLayout(header)
@@ -55,12 +56,12 @@ class QuickDownloadPage(QtWidgets.QWidget):
         # Input bar
         input_row = QtWidgets.QHBoxLayout()
         self.line_input = QtWidgets.QLineEdit()
-        self.line_input.setPlaceholderText("粘贴 B 站 / YouTube / 腾讯视频 / 爱奇艺 / 芒果TV / 优酷 链接，或输入 BV / AV / MD / EP / ss / ep 号…")
+        self.line_input.setPlaceholderText(tr("粘贴 B 站 / YouTube / 腾讯视频 / 爱奇艺 / 芒果TV / 优酷 链接，或输入 BV / AV / MD / EP / ss / ep 号…"))
         self.line_input.setMinimumHeight(40)
-        self.btn_parse = QtWidgets.QPushButton("解析")
+        self.btn_parse = QtWidgets.QPushButton(tr("解析"))
         self.btn_parse.setObjectName("Primary")
         self.btn_parse.setFixedSize(90, 40)
-        self.btn_paste = QtWidgets.QPushButton("粘贴")
+        self.btn_paste = QtWidgets.QPushButton(tr("粘贴"))
         self.btn_paste.setFixedSize(66, 40)
         input_row.addWidget(self.line_input, 1)
         input_row.addWidget(self.btn_parse)
@@ -108,12 +109,12 @@ class QuickDownloadPage(QtWidgets.QWidget):
         el.setContentsMargins(14, 12, 14, 12)
         el.setSpacing(8)
         ep_head = QtWidgets.QHBoxLayout()
-        t = QtWidgets.QLabel("选择分集 / 课时")
+        t = QtWidgets.QLabel(tr("选择分集 / 课时"))
         t.setObjectName("cardTitle")
         ep_head.addWidget(t)
         ep_head.addStretch(1)
-        for label, fn in (("全选", self.select_all), ("反选", self.invert_selection),
-                          ("清空", self.clear_selection)):
+        for label, fn in ((tr("全选"), self.select_all), (tr("反选"), self.invert_selection),
+                          (tr("清空"), self.clear_selection)):
             b = QtWidgets.QPushButton(label)
             b.setObjectName("Ghost")
             b.clicked.connect(fn)
@@ -122,14 +123,14 @@ class QuickDownloadPage(QtWidgets.QWidget):
 
         range_row = QtWidgets.QHBoxLayout()
         self.line_range = QtWidgets.QLineEdit()
-        self.line_range.setPlaceholderText("快速选集，例如：1-3, 5, 8-10（留空点击按钮则反选全部）")
-        self.btn_range = QtWidgets.QPushButton("应用选集")
+        self.line_range.setPlaceholderText(tr("快速选集，例如：1-3, 5, 8-10（留空点击按钮则反选全部）"))
+        self.btn_range = QtWidgets.QPushButton(tr("应用选集"))
         range_row.addWidget(self.line_range, 1)
         range_row.addWidget(self.btn_range)
         el.addLayout(range_row)
 
         self.table = QtWidgets.QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["", "序号", "标题", "时长 / 状态"])
+        self.table.setHorizontalHeaderLabels(["", tr("序号"), tr("标题"), tr("时长 / 状态")])
         self.table.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.ResizeMode.Stretch)
@@ -148,37 +149,37 @@ class QuickDownloadPage(QtWidgets.QWidget):
         cl.setContentsMargins(14, 12, 14, 12)
         cl.setSpacing(10)
         opts = QtWidgets.QHBoxLayout()
-        opts.addWidget(QtWidgets.QLabel("画质"))
+        opts.addWidget(QtWidgets.QLabel(tr("画质")))
         self.combo_quality = QtWidgets.QComboBox()
         self.combo_quality.setMinimumWidth(140)
         opts.addWidget(self.combo_quality)
-        opts.addWidget(QtWidgets.QLabel("编码"))
+        opts.addWidget(QtWidgets.QLabel(tr("编码")))
         self.combo_codec = QtWidgets.QComboBox()
         for label, cid in SettingsPage.CODECS:
-            self.combo_codec.addItem(label, cid)
+            self.combo_codec.addItem(tr(label), cid)
         opts.addWidget(self.combo_codec)
-        opts.addWidget(QtWidgets.QLabel("特殊音频"))
+        opts.addWidget(QtWidgets.QLabel(tr("特殊音频")))
         self.combo_audio = QtWidgets.QComboBox()
-        self.combo_audio.addItem("默认", "")
+        self.combo_audio.addItem(tr("默认"), "")
         opts.addWidget(self.combo_audio)
-        opts.addWidget(QtWidgets.QLabel("AI 原声"))
+        opts.addWidget(QtWidgets.QLabel(tr("AI 原声")))
         self.combo_ai = QtWidgets.QComboBox()
-        self.combo_ai.addItem("默认", "")
+        self.combo_ai.addItem(tr("默认"), "")
         opts.addWidget(self.combo_ai)
         opts.addStretch(1)
         cl.addLayout(opts)
 
         path_row = QtWidgets.QHBoxLayout()
-        path_row.addWidget(QtWidgets.QLabel("保存位置"))
+        path_row.addWidget(QtWidgets.QLabel(tr("保存位置")))
         self.line_path = QtWidgets.QLineEdit()
         path_row.addWidget(self.line_path, 1)
-        self.btn_browse = QtWidgets.QPushButton("浏览…")
+        self.btn_browse = QtWidgets.QPushButton(tr("浏览…"))
         path_row.addWidget(self.btn_browse)
         cl.addLayout(path_row)
 
         check_row = QtWidgets.QHBoxLayout()
-        self.chk_danmaku = QtWidgets.QCheckBox("下载弹幕 (ASS)")
-        self.chk_audio_only = QtWidgets.QCheckBox("仅下载音频")
+        self.chk_danmaku = QtWidgets.QCheckBox(tr("下载弹幕 (ASS)"))
+        self.chk_audio_only = QtWidgets.QCheckBox(tr("仅下载音频"))
         self.lbl_preview_name = QtWidgets.QLabel("")
         self.lbl_preview_name.setObjectName("muted")
         check_row.addWidget(self.chk_danmaku)
@@ -189,7 +190,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
 
         submit_row = QtWidgets.QHBoxLayout()
         submit_row.addStretch(1)
-        self.btn_submit = QtWidgets.QPushButton("加入下载队列")
+        self.btn_submit = QtWidgets.QPushButton(tr("加入下载队列"))
         self.btn_submit.setObjectName("Primary")
         self.btn_submit.setMinimumSize(180, 40)
         self.btn_submit.setEnabled(False)
@@ -223,11 +224,11 @@ class QuickDownloadPage(QtWidgets.QWidget):
     def _on_input_changed(self, text):
         p = parser.parse(text)
         if p is None:
-            self.type_badge.setText("等待输入")
+            self.type_badge.setText(tr("等待输入"))
             self.type_badge.setObjectName("badge")
             self.btn_parse.setEnabled(False)
         else:
-            self.type_badge.setText("识别：{}".format(p.label))
+            self.type_badge.setText(tr("识别：{}").format(tr(p.label)))
             self.type_badge.setObjectName("badgeGreen")
             self.btn_parse.setEnabled(True)
         self.type_badge.style().unpolish(self.type_badge)
@@ -238,14 +239,14 @@ class QuickDownloadPage(QtWidgets.QWidget):
         try:
             self.line_input.setText(pyperclip.paste().strip())
         except Exception as exc:
-            self.err_label.setText("读取剪贴板失败：{}".format(exc))
+            self.err_label.setText(tr("读取剪贴板失败：{}").format(exc))
 
     def parse_input(self):
         src = parser.parse(self.line_input.text())
         if src is None:
-            self.err_label.setText("无法识别链接或 ID，请检查输入")
+            self.err_label.setText(tr("无法识别链接或 ID，请检查输入"))
             return
-        self.err_label.setText("正在解析…")
+        self.err_label.setText(tr("正在解析…"))
         self.btn_parse.setEnabled(False)
         self.preview.hide()
         self.eps_card.hide()
@@ -263,19 +264,19 @@ class QuickDownloadPage(QtWidgets.QWidget):
 
     def _on_resolve_error(self, err):
         self.btn_parse.setEnabled(True)
-        self.err_label.setText("解析失败：{}".format(err))
+        self.err_label.setText(tr("解析失败：{}").format(err))
 
     def _on_resolved(self, info):
         self.btn_parse.setEnabled(True)
         self.err_label.setText("")
         if info.get("kind") == parser.KIND_PURCHASED_LIST:
-            self.err_label.setText("已识别「我的已购课程」，正在切换到课程列表…")
+            self.err_label.setText(tr("已识别「我的已购课程」，正在切换到课程列表…"))
             self.window().show_courses_and_load()
             return
         self.info = info
         self.episodes = info.get("episodes") or []
         if not self.episodes:
-            self.err_label.setText("未找到可下载的分集")
+            self.err_label.setText(tr("未找到可下载的分集"))
             return
         self.preview.show()
         self.eps_card.show()
@@ -283,10 +284,10 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.lbl_title.setText(info.get("title") or "")
         meta_parts = []
         if info.get("uploader"):
-            meta_parts.append("UP 主 / 讲师：" + info["uploader"])
-        meta_parts.append("{} 个分集".format(len(self.episodes)))
+            meta_parts.append(tr("UP 主 / 讲师：{}").format(info["uploader"]))
+        meta_parts.append(tr("{} 个分集").format(len(self.episodes)))
         if info.get("kind") == parser.KIND_COURSE:
-            meta_parts.append("已购买" if info.get("payed") else "未购买（仅试看）")
+            meta_parts.append(tr("已购买") if info.get("payed") else tr("未购买（仅试看）"))
         self.lbl_meta.setText("  ·  ".join(meta_parts))
         self.lbl_desc.setText(info.get("subtitle") or "")
         self.lbl_warn.setText("\n".join(info.get("warnings") or []))
@@ -303,7 +304,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
 
     def _load_cover(self, url):
         if not url:
-            self.cover.setText("无封面")
+            self.cover.setText(tr("无封面"))
             return
         if url.startswith("//"):
             url = "https:" + url
@@ -334,27 +335,27 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.combo_quality.clear()
         self.combo_audio.clear()
         self.combo_ai.clear()
-        self.combo_audio.addItem("默认", "")
-        self.combo_ai.addItem("默认", "")
+        self.combo_audio.addItem(tr("默认"), "")
+        self.combo_ai.addItem(tr("默认"), "")
         self.quality_map = {}
         self.audio_title_map = {}
         self.ai_title_map = {}
         ep = self.episodes[0]
         if ep.get("type") in ("youtube", "vod"):
-            # YouTube / 国内平台：分辨率来自 yt-dlp 或 you-get；编码 / AI 选项不适用
-            self.combo_quality.addItem("最高可用", 0)
-            self.quality_map["最高可用"] = 0
+            # YouTube / CN platforms: resolutions come from yt-dlp or you-get; codec / AI N/A
+            self.combo_quality.addItem(tr("最高可用"), 0)
+            self.quality_map[tr("最高可用")] = 0
             for widget in (self.combo_codec, self.combo_audio, self.combo_ai, self.chk_danmaku):
                 widget.setEnabled(False)
             if ep.get("backend") == "youget" or self.info.get("quality_options"):
-                # 优酷 you-get 兜底：解析时已拿到画质档位，无需再探测
+                # you-get fallback already returned quality options during resolve
                 self._on_youtube_resolutions(self.info.get("quality_options") or [])
                 return
             proxy = config.get("youtube_proxy", "") or None if ep.get("type") == "youtube" else None
             cookiefile = config.get("vod_cookiefile", "") or None
             from_browser = config.get("cookies_from_browser", "") or None
-            self.err_label.setText("正在获取可用分辨率…" if ep.get("type") == "youtube"
-                                   else "正在获取分辨率（会员内容需已配置 Cookie）…")
+            self.err_label.setText(tr("正在获取可用分辨率…") if ep.get("type") == "youtube"
+                                   else tr("正在获取分辨率（会员内容需已配置 Cookie）…"))
             self.format_fetch = AsyncFetch(youtube.resolution_options_for_episode,
                                            ep, proxy, cookiefile, from_browser, parent=self)
             self.format_fetch.finished_ok.connect(self._on_youtube_resolutions)
@@ -377,7 +378,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
     def _on_youtube_resolutions(self, opts):
         self.err_label.setText("")
         if not opts:
-            self.err_label.setText("未获取到分辨率列表，将默认下载最高可用画质")
+            self.err_label.setText(tr("未获取到分辨率列表，将默认下载最高可用画质"))
             return
         current = self.combo_quality.currentData()
         self.combo_quality.clear()
@@ -391,12 +392,12 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self._update_naming_preview()
 
     def _on_youtube_resolutions_error(self, err):
-        self.err_label.setText("获取 YouTube 分辨率失败：{}\n仍可使用「最高可用」直接加入下载队列".format(err))
+        self.err_label.setText(tr("获取 YouTube 分辨率失败：{}\n仍可使用「最高可用」直接加入下载队列").format(err))
         self._update_naming_preview()
 
     def _set_default_qualities(self):
         self.combo_quality.clear()
-        for qid, desc in [(127, "最高可用"), (112, "1080P 高码率"), (80, "1080P 高清"),
+        for qid, desc in [(127, tr("最高可用")), (112, tr("1080P 高码率")), (80, tr("1080P 高清")),
                           (64, "720P"), (32, "480P"), (16, "360P")]:
             self.combo_quality.addItem(desc, qid)
             self.quality_map[desc] = qid
@@ -410,7 +411,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
             self.combo_quality.addItem(desc, qid)
             self.quality_map[desc] = qid
         for audio in resolver.special_audio_options(playurl):
-            label = "Hi-Res FLAC" if audio == "flac" else "Dolby 杜比音效"
+            label = "Hi-Res FLAC" if audio == "flac" else tr("Dolby 杜比音效")
             self.combo_audio.addItem(label, audio)
             self.audio_title_map[label] = audio
         for item in resolver.ai_language_options(playurl):
@@ -457,7 +458,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
                         raise ValueError
                     selected.add(n - 1)
         except ValueError:
-            QtWidgets.QMessageBox.warning(self, "选集格式错误", "请输入如 1-3,5,8-10 的序号，且不超过总集数")
+            QtWidgets.QMessageBox.warning(self, tr("选集格式错误"), tr("请输入如 1-3,5,8-10 的序号，且不超过总集数"))
             return
         for row in range(total):
             self.table.item(row, 0).setCheckState(
@@ -465,7 +466,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
             )
 
     def browse_path(self):
-        path = QtWidgets.QFileDialog.getExistingDirectory(self, "选择保存位置", self.line_path.text())
+        path = QtWidgets.QFileDialog.getExistingDirectory(self, tr("选择保存位置"), self.line_path.text())
         if path:
             self.line_path.setText(path)
 
@@ -477,7 +478,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
             settings, {"episode": self.episodes[0]},
             self.info.get("title", ""), self.combo_quality.currentText(), self.info.get("uploader", ""),
         )
-        self.lbl_preview_name.setText("保存为：{}\\{}.mp4".format(os.path.basename(folder), base))
+        self.lbl_preview_name.setText(tr("保存为：{}\\{}.mp4").format(os.path.basename(folder), base))
 
     def selected_episodes(self):
         return [ep for i, ep in enumerate(self.episodes)
@@ -486,11 +487,11 @@ class QuickDownloadPage(QtWidgets.QWidget):
     def submit(self):
         eps = self.selected_episodes()
         if not eps:
-            QtWidgets.QMessageBox.information(self, "提示", "请至少勾选一个分集")
+            QtWidgets.QMessageBox.information(self, tr("提示"), tr("请至少勾选一个分集"))
             return
         path = self.line_path.text().strip()
         if not os.path.isdir(path):
-            QtWidgets.QMessageBox.warning(self, "保存位置无效", "请先选择存在的下载目录")
+            QtWidgets.QMessageBox.warning(self, tr("保存位置无效"), tr("请先选择存在的下载目录"))
             return
         settings = config.get_all()
         settings["downloadPath"] = path
@@ -510,14 +511,14 @@ class QuickDownloadPage(QtWidgets.QWidget):
         mw.show_tab(2)
         if config.get("show_download_tip", True):
             QtWidgets.QMessageBox.information(
-                mw, "已加入队列", "已添加 {} 个下载任务，可在「下载队列」查看进度".format(len(tasks))
+                mw, tr("已加入队列"), tr("已添加 {} 个下载任务，可在「下载队列」查看进度").format(len(tasks))
             )
 
 
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("{} · MGX Edition v{}".format(APP_NAME, config.__version__))
+        self.setWindowTitle("VideoDownloader v{}".format(config.__version__))
         self.setMinimumSize(1020, 680)
         self.resize(1180, 760)
         icon = QtGui.QIcon(config.resource_path("icon/icon.ico"))
@@ -545,14 +546,14 @@ class MainWindow(QtWidgets.QMainWindow):
             tl.addWidget(ico)
         b1 = QtWidgets.QLabel(APP_NAME)
         b1.setObjectName("brand")
-        b2 = QtWidgets.QLabel("MGX Edition · B 站 + YouTube · v{}".format(config.__version__))
+        b2 = QtWidgets.QLabel(tr("B 站 · YouTube · 腾讯视频 · 爱奇艺 · 芒果TV · 优酷 · v{}").format(config.__version__))
         b2.setObjectName("muted")
         tl.addWidget(b1)
         tl.addWidget(b2)
         tl.addStretch(1)
-        self.lbl_side_account = QtWidgets.QLabel("未登录")
+        self.lbl_side_account = QtWidgets.QLabel(tr("未登录"))
         self.lbl_side_account.setObjectName("muted")
-        self.btn_side_login = QtWidgets.QPushButton("扫码登录")
+        self.btn_side_login = QtWidgets.QPushButton(tr("扫码登录"))
         self.btn_side_login.clicked.connect(self.open_login)
         tl.addWidget(self.lbl_side_account)
         tl.addWidget(self.btn_side_login)
@@ -567,7 +568,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.pages = [self.quick_page, self.courses_page, self.download_page,
                       self.settings_page, AboutPage(self)]
-        for label, page in zip(["输入", "我的课程", "下载", "设置", "关于"], self.pages):            self.tabs.addTab(page, label)
+        for label, page in zip([tr("输入"), tr("我的课程"), tr("下载"), tr("设置"), tr("关于")], self.pages):
+            self.tabs.addTab(page, label)
         self.tabs.setTabPosition(QtWidgets.QTabWidget.TabPosition.North)
         layout.addWidget(self.tabs, 1)
 
@@ -601,24 +603,24 @@ class MainWindow(QtWidgets.QMainWindow):
     def refresh_account(self):
         passport = config.get_passport()
         if passport is None:
-            self.lbl_side_account.setText("未登录")
-            self.btn_side_login.setText("扫码登录")
+            self.lbl_side_account.setText(tr("未登录"))
+            self.btn_side_login.setText(tr("扫码登录"))
             return
-        self.lbl_side_account.setText("正在验证…")
+        self.lbl_side_account.setText(tr("正在验证…"))
         fetch = AsyncFetch(config.account_info, parent=self)
         fetch.finished_ok.connect(self._show_account)
-        fetch.failed.connect(lambda e: self.lbl_side_account.setText("登录状态异常"))
+        fetch.failed.connect(lambda e: self.lbl_side_account.setText(tr("登录状态异常")))
         fetch.start()
 
     def _show_account(self, info):
         if info and info.get("uname"):
-            self.lbl_side_account.setText("已登录：{}\n{}".format(
-                info["uname"], "大会员" if info.get("vip") else "普通账号"
+            self.lbl_side_account.setText(tr("已登录：{}\n{}").format(
+                info["uname"], tr("大会员") if info.get("vip") else tr("普通账号")
             ))
-            self.btn_side_login.setText("重新登录")
+            self.btn_side_login.setText(tr("重新登录"))
         else:
-            self.lbl_side_account.setText("登录已失效，请重新扫码")
-            self.btn_side_login.setText("重新登录")
+            self.lbl_side_account.setText(tr("登录已失效，请重新扫码"))
+            self.btn_side_login.setText(tr("重新登录"))
 
     def _on_settings_changed(self):
         self.quick_page.auto_clipboard = bool(config.get("auto_fill_data_from_clipboard", True))
@@ -626,7 +628,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _on_task_completed(self, state, files):
         if state == "completed" and files:
-            self.lbl_side_account.setToolTip("最近完成：{}".format(os.path.basename(files[0])))
+            self.lbl_side_account.setToolTip(tr("最近完成：{}").format(os.path.basename(files[0])))
 
     def closeEvent(self, event):
         self.settings_page.save(silent=True)

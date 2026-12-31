@@ -21,44 +21,52 @@ def font(size):
 
 
 def build_icon(size=256):
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # Gradient rounded background
-    grad = Image.new("RGBA", (size, size))
+    """Modern rounded-square icon: indigo->teal diagonal gradient with a white
+    circular download glyph (ring + arrow). Distinct from the original
+    BiliDownloader pink-circle style on purpose."""
+    SS = 4  # supersample
+    big = size * SS
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+
+    # Diagonal gradient: deep indigo -> vivid teal
+    c0 = (79, 70, 229)    # indigo
+    c1 = (16, 185, 159)   # teal
+    grad = Image.new("RGBA", (big, big))
     gd = ImageDraw.Draw(grad)
-    for y in range(size):
-        t = y / max(1, size - 1)
-        r = int(251 + (255 - 251) * t)
-        g = int(114 + (150 - 114) * t)
-        b = int(153 + (176 - 153) * t)
-        gd.line([(0, y), (size, y)], fill=(r, g, b, 255))
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([6, 6, size - 6, size - 6], radius=int(size * 0.22), fill=255)
+    for y in range(big):
+        row = Image.new("RGBA", (big, 1))
+        rd = ImageDraw.Draw(row)
+        for x in range(big):
+            t = (x + y) / (2.0 * (big - 1))
+            rd.point((x, 0), fill=(int(c0[0] + (c1[0] - c0[0]) * t),
+                                   int(c0[1] + (c1[1] - c0[1]) * t),
+                                   int(c0[2] + (c1[2] - c0[2]) * t), 255))
+        grad.paste(row, (0, y))
+    # Rounded-square mask (app-icon style, not a circle like the original)
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [2 * SS, 2 * SS, big - 2 * SS, big - 2 * SS], radius=int(big * 0.225), fill=255)
     img.paste(grad, (0, 0), mask)
     d = ImageDraw.Draw(img)
 
-    s = size / 256.0
+    s = big / 256.0
     P = lambda v: int(round(v * s))
-    # TV body
-    box = [P(48), P(66), P(208), P(186)]
-    d.rounded_rectangle(box, radius=P(26), outline=(255, 255, 255, 255), width=max(1, P(11)))
-    # Antennas
-    d.line([(P(92), P(66)), (P(74), P(36))], fill=(255, 255, 255, 255), width=max(1, P(10)))
-    d.line([(P(164), P(66)), (P(182), P(36))], fill=(255, 255, 255, 255), width=max(1, P(10)))
-    # Eyes
-    d.rounded_rectangle([P(92), P(106), P(108), P(130)], radius=P(7), fill=(255, 255, 255, 255))
-    d.rounded_rectangle([P(148), P(106), P(164), P(130)], radius=P(7), fill=(255, 255, 255, 255))
-    # Download arrow
-    d.line([(P(128), P(126)), (P(128), P(170))], fill=(255, 255, 255, 255), width=max(1, P(11)))
-    d.polygon(
-        [(P(104), P(150)), (P(152), P(150)), (P(128), P(180))],
-        fill=(255, 255, 255, 255),
-    )
-    # MGX badge
-    badge = [P(90), P(202), P(166), P(232)]
-    d.rounded_rectangle(badge, radius=P(12), fill=(255, 255, 255, 235))
-    d.text((P(128), P(217)), "MGX", font=font(max(10, P(18))), fill=(233, 78, 121, 255), anchor="mm")
-    return img
+    W = (255, 255, 255, 255)
+    cx, cy = 128, 128
+
+    # Circular ring (download progress feel)
+    r = 64
+    d.ellipse([P(cx - r), P(cy - r), P(cx + r), P(cy + r)], outline=W, width=int(16 * s))
+
+    # Download arrow through the ring: shaft + head
+    aw = 14  # shaft half-width
+    d.rectangle([P(cx - aw), P(cy - 38), P(cx + aw), P(cy + 6)], fill=W)
+    d.polygon([(P(cx - 30), P(cy + 0)), (P(cx + 30), P(cy + 0)), (P(cx), P(cy + 34))], fill=W)
+
+    # Base tray under the ring (grounded download symbol)
+    d.rounded_rectangle([P(cx - 40), P(cy + 80), P(cx + 40), P(cy + 94)], radius=int(7 * s), fill=W)
+
+    return img.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def build_placeholder():
@@ -71,7 +79,7 @@ def build_placeholder():
     d.rounded_rectangle([24, 24, w - 24, h - 24], radius=18, outline=(236, 190, 204), width=3)
     d.ellipse([198, 92, 282, 176], fill=(251, 114, 153))
     d.polygon([(228, 122), (228, 148), (262, 135)], fill=(255, 255, 255))
-    d.text((w // 2, 214), "BiliDownloader  ·  MGX", font=font(20), fill=(150, 120, 132), anchor="mm")
+    d.text((w // 2, 214), "VideoDownloader", font=font(20), fill=(150, 120, 132), anchor="mm")
     return img
 
 

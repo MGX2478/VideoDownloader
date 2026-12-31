@@ -1,80 +1,56 @@
-# 视频下载器 · MGX Edition 更新日志
+# VideoDownloader — Changelog
 
-## 3.2.0 (2026-12-31) — 新增自动更新（发布于 GitHub）
+## 1.0.0 (2026-12-31) — Official v1.0 release
 
-### 新增
-- **自动更新系统**（仓库 MGX2478/VideoDownloader）
-  - 启动时静默检查 GitHub Release 新版本（每 24 小时最多一次），发现新版弹窗提示
-  - 「关于」页新增「检查更新」按钮，可手动检查
-  - 更新流程：确认 → 下载更新包（带进度）→ 自动等待程序退出 → 替换程序文件 → **清理旧版残留文件**（保留 `data` 配置与 `Download` 下载目录）→ 自动重启
-  - GitHub 直连失败时自动尝试复用「设置」中配置的代理
-  - 发布压缩包统一命名 `VideoDownloader-vX.X.X.zip`
+The first release of the rebranded **VideoDownloader**. Version numbering restarts at 1.0; older internal builds (v2.x / v3.x) automatically receive this update through the built-in updater.
 
-## 3.1.0 (2026-12-31) — 新增国内长视频平台
+### Added
+- **Bilingual UI**: language switcher (简体中文 / English) in Settings; applied after restart. The GitHub repository and docs are now fully in English.
+- **New app icon**: modern rounded-square, indigo→teal gradient with a white download glyph — intentionally distinct from the upstream BiliDownloader icon.
+- **Rebrand**: window title now shows `VideoDownloader v1.0`; the "MGX Edition" label was removed from the UI while the MIT attribution to Majjcom is preserved on the About page and in LICENSE.
 
-### 新增
-- **国内长视频下载（腾讯视频 / 爱奇艺 / 芒果TV / 优酷）**
-  - 识别 `v.qq.com`（含专辑封面页）、`iqiyi.com`、`iq.com`、`v.youku.com`、`mgtv.com` 的视频播放页链接
-  - 解析后列出各平台可用画质档位并按档位下载；专辑/列表类链接自动展开为分集批量选择
-  - **会员内容使用用户自己的会员账号鉴权**：设置页新增「会员账号 Cookie」（支持从 Edge/Chrome/Firefox 等浏览器直接读取，或 Netscape cookies.txt 文件）；免费内容无需登录
-  - 优酷在 yt-dlp 被服务端风控（-6004）时自动切换 you-get 兜底通道，HLS (m3u8) 由 ffmpeg 下载合并为 MP4 并映射进度
-  - 爱奇艺站点接口近期变动，当前给出明确的不可用提示，不影响其他平台
-  - 合规：仅下载自己账号有权观看的内容，不提供任何绕过付费 / DRM / 会员鉴权的能力
-- 分片引擎支持按站点自定义 Referer；HLS 下载进度按时长×预估体积映射
+### Inherited features (from previous internal releases)
+- Bilibili videos, purchased courses (with a dedicated "My Courses" batch tab), favorites / collections / uploader batch parsing
+- YouTube videos / playlists with resolution picker (yt-dlp, proxy support)
+- Tencent Video / MGTV / Youku downloads (you-get fallback for Youku; member content authenticated with the user's own cookies)
+- Multi-threaded chunked downloads with checkpoint resume, smart skip, naming templates
+- QR-code login with DPAPI+AES encrypted cookie storage
+- Auto-update system backed by GitHub Releases (download → replace → clean old files → restart, preserving `data/` and `Download/`)
+- Headless JSON CLI
 
-## 3.0.0 (2026-12-31) — 更名为「视频下载器」并新增 YouTube 支持
+## History (pre-rebrand internal versions, Chinese notes)
 
-### 新增
-- **YouTube 下载（基于 yt-dlp）**
-  - 识别 `youtube.com/watch`、`youtu.be`、`/shorts/`、`/live/`、`/embed/` 与播放列表（`/playlist?list=`、含 `list` 参数的链接）
-  - 解析后列出全部可用分辨率（8K / 4K / 2K / 1080P / 720P / 480P…），按高度选择下载，DASH 音视频由 ffmpeg 自动合并为 MP4
-  - 播放列表解析为分集列表，支持勾选、快速选集与批量下载
-  - 「设置」新增 YouTube 代理地址；CLI 新增 `--proxy`；网络不可达时给出中文指引
-  - 仅音频模式适用于 YouTube（m4a 音轨）
-- **启动/登录问题诊断**：未处理异常统一写入 `data/error.log` 并弹窗提示，便于定位「打不开」「二维码不显示」类问题
+<details>
+<summary>v3.2.0 — 自动更新系统</summary>
 
-### 变更
-- 软件更名为「视频下载器 · MGX Edition」：窗口标题、顶部品牌、登录对话框、关于页同步更新；打包产物改为 `dist\VideoDownloader\VideoDownloader.exe`
-- 版本号升至 3.0.0
+- 启动静默检查 GitHub Release（24 小时一次）+「关于」页手动检查
+- 更新流程：确认 → 下载（带进度）→ 替换 → 清理旧版（保留 data 与 Download）→ 自动重启
+</details>
 
-### 修复
-- 打包版补充 `certifi` / `curl_cffi` / `requests` 依赖，修复 yt-dlp 在打包环境下的 TLS 证书错误
+<details>
+<summary>v3.1.0 — 国内长视频平台</summary>
 
-## 2.0.0 (2026-12-29) — MGX 定制版首个发布
+- 腾讯视频 / 爱奇艺 / 芒果TV / 优酷链接识别与下载；会员内容使用自己的会员账号 Cookie
+- 优酷 yt-dlp 风控时自动切换 you-get 兜底（HLS 由 ffmpeg 合并 MP4）
+</details>
 
-### 新增
-- **已购 B 站课程识别与下载**
-  - 支持课程链接/ID：`cheese/play/ss<season_id>`、`cheese/play/ep<ep_id>`、`ss<id>`、`ep<id>`（自动区分课程与番剧）
-  - 「我的课程」页面：登录后一键拉取全部已购课程列表，支持封面、标题、更新状态展示与多选整批下载
-  - 课程专用取流接口 `/pugv/player/web/playurl`，支持 DASH 分流与 FLV/MP4 多分段合并
-  - 自动识别购买状态（`user_status.payed` / 分集 `status`），未购买时给出明确提示，不绕过任何权限校验
-- **全新现代化界面**
-  - 侧边栏导航：快捷下载 / 我的课程 / 下载队列 / 设置 / 关于
-  - 浅色与深色主题、圆角卡片式布局、下载实时速率与剩余时间显示
-  - 关于页标注 MGX 定制版，并保留上游 MIT 版权声明
-- **多线程分片加速与断点续传**
-  - 单文件可配置多线程 Range 分片下载（1~8 线程），断点续传检查点记录各分片进度与文件校验信息
-  - 网络波动自动重试，链接失效自动刷新，服务器忽略 Range 时自动回退单流
-  - 合并/下载完成后校验文件大小
-- **智能跳过与文件管理**
-  - 自动检测目标文件是否已存在且大小匹配，避免重复下载
-  - 自定义命名模板（支持 `{title}` `{page}` `{name}` `{quality}` `{cid}` `{date}` 等变量）
-  - 一键打开下载目录、失败重试、清空已完成、退出时清理临时文件
-- **批量解析**
-  - 支持收藏夹、合集/系列、UP 主空间投稿链接解析，勾选分集后批量加入队列
-  - 选集支持 `1-3,5,8-10` 区间语法与全选/反选
-- **CLI 无头模式增强**
-  - `--headless --mode download` 支持 `--info` / `--list-episodes` / `--list-formats` / `--download`
-  - 新增 `--course-list`、`--episodes`、`--chunk-threads`、`--skip-existing` 等参数，输出 JSON
+<details>
+<summary>v3.0.0 — 更名与 YouTube</summary>
 
-### 改进与兼容
-- 保留上游账号二维码登录、Cookie 加密存储、WBI 签名、弹幕 ASS 转换、AI 原声翻译、Hi-Res/Dolby 音频、8K/HDR 等能力
-- 移除上游自动更新检查（避免指向原作者服务器造成混淆）
-- 引入本地 Python 3.10 便携运行时与一键打包脚本，可使用 Visual Studio 2022 / PyInstaller 构建
-- 修复设置页「同时下载任务数」「单流分片线程数」数字与上下箭头重叠：拆分独立行、限定 spinbox 最小宽度并自定义箭头图标资源
-- 界面样式整体改为仿原版 BiliDownloader 的经典风格：顶部标签页（输入 / 我的课程 / 下载 / 设置 / 关于）、白底直线边框、去掉圆角卡片与多余装饰；移除 Qt 不支持的 `box-sizing` 样式并加深输入框边框，解决各控件左边缘看起来被遮挡的问题
-- 移除设置页「文件夹模板」输入框，下载时固定按视频/课程标题在下载目录内建立子文件夹
+- YouTube 下载（watch/youtu.be/shorts/live/playlist），分辨率选择，代理设置
+- 异常诊断：data/error.log
+</details>
 
-### 致谢
-- 上游项目：Majjcom/BiliDownloader（MIT License）
-- 课程与视频接口参考：bilibili-API-collect 社区文档
+<details>
+<summary>v2.0.0 — 首个定制版</summary>
+
+- 已购课程识别与下载（cheese ss/ep、「我的课程」批量）
+- 多线程分片 + 断点续传 + 智能跳过 + 命名模板
+- 收藏夹 / 合集 / UP 主批量解析；JSON CLI
+- 经典顶部标签页界面、浅/深主题
+</details>
+
+## Acknowledgements
+
+- Upstream: [Majjcom/BiliDownloader](https://github.com/Majjcom/BiliDownloader) (MIT License)
+- API references: bilibili-API-collect community docs

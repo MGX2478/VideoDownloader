@@ -2,6 +2,7 @@
 from PySide6 import QtCore, QtWidgets
 
 import config
+from i18n import tr
 from core import update as updater
 
 
@@ -34,7 +35,7 @@ class _DownloadThread(QtCore.QThread):
 class UpdateDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("软件更新 · 视频下载器")
+        self.setWindowTitle(tr("软件更新 · VideoDownloader"))
         self.setMinimumWidth(460)
         self.info = None
         self.dl_thread = None
@@ -42,7 +43,7 @@ class UpdateDialog(QtWidgets.QDialog):
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(12)
 
-        self.lbl_status = QtWidgets.QLabel("正在检查更新…")
+        self.lbl_status = QtWidgets.QLabel(tr("正在检查更新…"))
         self.lbl_status.setObjectName("cardTitle")
         self.lbl_status.setWordWrap(True)
         layout.addWidget(self.lbl_status)
@@ -58,10 +59,10 @@ class UpdateDialog(QtWidgets.QDialog):
         layout.addWidget(self.bar)
 
         self.row = QtWidgets.QHBoxLayout()
-        self.btn_update = QtWidgets.QPushButton("立即更新")
+        self.btn_update = QtWidgets.QPushButton(tr("立即更新"))
         self.btn_update.setObjectName("Primary")
         self.btn_update.clicked.connect(self.start_download)
-        self.btn_close = QtWidgets.QPushButton("关闭")
+        self.btn_close = QtWidgets.QPushButton(tr("关闭"))
         self.btn_close.clicked.connect(self.reject)
         self.row.addStretch(1)
         self.row.addWidget(self.btn_update)
@@ -75,17 +76,17 @@ class UpdateDialog(QtWidgets.QDialog):
         if info:
             self.info = info
             self.lbl_status.setText(
-                "发现新版本 v{}\n当前版本：v{}\n发布时间：{}".format(
+                tr("发现新版本 v{}\n当前版本：v{}\n发布时间：{}").format(
                     info["version"], config.__version__,
                     (info.get("published_at") or "").split("T")[0]))
-            self.txt_notes.setPlainText((info.get("notes") or "").strip()[:2000] or "（无更新说明）")
+            self.txt_notes.setPlainText((info.get("notes") or "").strip()[:2000] or tr("（无更新说明）"))
             self.txt_notes.setVisible(True)
             self.btn_update.show()
         else:
-            self.lbl_status.setText("当前已是最新版本（v{}）".format(config.__version__))
+            self.lbl_status.setText(tr("当前已是最新版本（v{}）").format(config.__version__))
 
     def _on_check_error(self, err):
-        self.lbl_status.setText("检查更新失败：{}".format(err))
+        self.lbl_status.setText(tr("检查更新失败：{}").format(err))
 
     def start_download(self):
         if not self.info:
@@ -93,7 +94,7 @@ class UpdateDialog(QtWidgets.QDialog):
         dest = updater.os.path.join(updater.tempfile.gettempdir(),
                                     "VideoDownloader_{}_update.zip".format(self.info["version"]))
         self.btn_update.setEnabled(False)
-        self.btn_update.setText("正在下载…")
+        self.btn_update.setText(tr("正在下载…"))
         self.bar.setVisible(True)
         self.bar.setRange(0, 100)
         self.dl_thread = _DownloadThread(self.info["url"], dest, self.info.get("asset_size", 0), self)
@@ -107,28 +108,28 @@ class UpdateDialog(QtWidgets.QDialog):
             self.bar.setValue(min(100, int(done * 100 / total)))
         else:
             self.bar.setRange(0, 0)
-        self.lbl_status.setText("正在下载更新… {:.1f} / {} MB".format(
+        self.lbl_status.setText(tr("正在下载更新… {:.1f} / {} MB").format(
             done / 1048576, total / 1048576 if total else "?"))
 
     def _on_download_error(self, err):
         self.bar.setVisible(False)
         self.btn_update.setEnabled(True)
-        self.btn_update.setText("重试下载")
-        self.lbl_status.setText("下载失败：{}".format(err))
+        self.btn_update.setText(tr("重试下载"))
+        self.lbl_status.setText(tr("下载失败：{}").format(err))
 
     def _on_downloaded(self, path):
         self.bar.setValue(100)
-        self.lbl_status.setText("下载完成，正在准备更新（程序将自动重启并清理旧版）…")
+        self.lbl_status.setText(tr("下载完成，正在准备更新（程序将自动重启并清理旧版）…"))
         QtWidgets.QApplication.processEvents()
         try:
             updater.apply_update(path, config.app_root())
         except Exception as exc:  # noqa: BLE001
-            self.lbl_status.setText("更新失败：{}".format(exc))
+            self.lbl_status.setText(tr("更新失败：{}").format(exc))
             self.btn_update.setEnabled(True)
-            self.btn_update.setText("重试下载")
+            self.btn_update.setText(tr("重试下载"))
             return
         QtWidgets.QMessageBox.information(
-            self, "更新就绪", "更新包已就绪，程序将退出并自动完成替换、清理旧版后重新启动。")
+            self, tr("更新就绪"), tr("更新包已就绪，程序将退出并自动完成替换、清理旧版后重新启动。"))
         QtWidgets.QApplication.instance().quit()
 
     def reject(self):

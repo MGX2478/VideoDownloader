@@ -97,7 +97,12 @@ def _version_tuple(text):
 
 
 def is_newer(remote_version, local_version):
-    return _version_tuple(remote_version) > _version_tuple(local_version)
+    remote = _version_tuple(remote_version)
+    local = _version_tuple(local_version)
+    # Rebrand: pre-1.0 builds (v2.x/v3.x) are older than the new v1.x series.
+    if remote[0] == 1 and local[0] >= 2:
+        return True
+    return remote > local
 
 
 def check_update(local_version):
