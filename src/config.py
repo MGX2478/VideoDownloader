@@ -13,7 +13,7 @@ from vendor.Lib.bili_api.utils.passport import (
     gen_key,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.0.0"
 __author__ = "MGX"
 
 

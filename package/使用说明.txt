@@ -1,4 +1,4 @@
-VideoDownloader v1.1 使用说明 / User Guide
+VideoDownloader v1.0 使用说明 / User Guide
 =============================================
 
 【中文说明】
