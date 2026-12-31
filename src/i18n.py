@@ -42,6 +42,9 @@ _EN = {
     "画质": "Quality", "编码": "Codec", "特殊音频": "Special audio", "AI 原声": "AI dubbing",
     "默认": "Default",
     "保存位置": "Save location", "浏览…": "Browse…",
+    "视频将直接保存到所选下载目录；如需子文件夹，可在浏览对话框中自行进入或新建。":
+        "Videos are saved directly into the chosen download directory; create or enter "
+        "subfolders yourself in the browse dialog if needed.",
     "下载弹幕 (ASS)": "Download danmaku (ASS)",
     "仅下载音频": "Audio only",
     "加入下载队列": "Add to queue",
@@ -62,6 +65,9 @@ _EN = {
         "No resolution list received; will download best available quality",
     "最高可用": "Best available",
     "1080P 高码率": "1080P High bitrate", "1080P 高清": "1080P High quality",
+    "8K 超清": "8K Ultra", "杜比视界": "Dolby Vision", "HDR 真彩": "HDR",
+    "4K 超清": "4K Ultra", "1080P 60帧": "1080P 60fps", "720P 60帧": "720P 60fps",
+    "720P 高清": "720P HD", "480P 清晰": "480P", "360P 流畅": "360P",
     "获取 YouTube 分辨率失败：{}\n仍可使用「最高可用」直接加入下载队列":
         "Failed to fetch resolutions: {}\nYou can still add to queue with \"Best available\"",
     "Dolby 杜比音效": "Dolby Audio",
@@ -72,8 +78,9 @@ _EN = {
     "保存为：{}\\{}.mp4": "Save as: {}\\{}.mp4",
     "提示": "Info",
     "请至少勾选一个分集": "Please tick at least one episode",
-    "保存位置无效": "Invalid save location",
-    "请先选择存在的下载目录": "Please choose an existing download directory first",
+    "未设置下载目录": "Download directory not set",
+    "请先到「设置」页选择下载目录并保存":
+        "Please choose a download directory on the Settings tab and save first",
     "已加入队列": "Added to queue",
     "已添加 {} 个下载任务，可在「下载队列」查看进度":
         "{} download tasks added; check progress in the \"Downloads\" tab",
@@ -87,13 +94,8 @@ _EN = {
     "登录后才可下载大会员清晰度与已购课程；Cookie 使用本机 DPAPI + AES 加密存储":
         "Log in to download premium quality and purchased courses; cookies are encrypted "
         "locally with DPAPI + AES",
-    "保存位置与命名": "Save location & naming",
     "下载目录": "Download directory",
     "打开目录": "Open folder",
-    "文件命名": "File naming",
-    "每个视频/课程自动在下载目录内按标题建立子文件夹；文件命名可用变量：{title} 标题  {name} 分集名  {page:03d} 三位序号  {cid}  {date}  {quality}  {uploader}":
-        "A subfolder named by title is created inside the download directory for each video/course; "
-        "naming variables: {title} title, {name} episode name, {page:03d} index, {cid}, {date}, {quality}, {uploader}",
     "下载与多线程": "Download & threads",
     "同时下载任务数": "Concurrent tasks",
     "个任务并行": "tasks in parallel",
@@ -190,9 +192,12 @@ _EN = {
     "下载队列": "Download Queue",
     "暂无任务": "No tasks",
     "打开下载目录": "Open download folder",
+    "全部停止": "Stop all",
+    "清除未完成": "Clear unfinished",
     "清空已完成": "Clear finished",
     "未命名": "Untitled",
     "等待中": "Waiting",
+    "已停止": "Stopped",
     "重新开始": "Restarted",
     "正在重启…": "Restarting…",
     "排队中": "Queued", "下载中": "Downloading", "暂停中": "Pausing",

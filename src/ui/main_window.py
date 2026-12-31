@@ -169,14 +169,6 @@ class QuickDownloadPage(QtWidgets.QWidget):
         opts.addStretch(1)
         cl.addLayout(opts)
 
-        path_row = QtWidgets.QHBoxLayout()
-        path_row.addWidget(QtWidgets.QLabel(tr("保存位置")))
-        self.line_path = QtWidgets.QLineEdit()
-        path_row.addWidget(self.line_path, 1)
-        self.btn_browse = QtWidgets.QPushButton(tr("浏览…"))
-        path_row.addWidget(self.btn_browse)
-        cl.addLayout(path_row)
-
         check_row = QtWidgets.QHBoxLayout()
         self.chk_danmaku = QtWidgets.QCheckBox(tr("下载弹幕 (ASS)"))
         self.chk_audio_only = QtWidgets.QCheckBox(tr("仅下载音频"))
@@ -203,7 +195,6 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.line_input.returnPressed.connect(self.parse_input)
         self.btn_paste.clicked.connect(self.paste_from_clipboard)
         self.btn_range.clicked.connect(self.apply_range)
-        self.btn_browse.clicked.connect(self.browse_path)
         self.btn_submit.clicked.connect(self.submit)
         self.combo_quality.currentIndexChanged.connect(self._update_naming_preview)
         self.installEventFilter(self)
@@ -293,7 +284,6 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.lbl_warn.setText("\n".join(info.get("warnings") or []))
         self._load_cover(info.get("cover") or "")
         self._fill_episodes()
-        self.line_path.setText(config.get("downloadPath", ""))
         chk = config.get_all()
         self.chk_danmaku.setChecked(bool(chk.get("saveDanmaku", False)))
         self.chk_audio_only.setChecked(bool(chk.get("download_audio_only", False)))
@@ -402,14 +392,26 @@ class QuickDownloadPage(QtWidgets.QWidget):
             self.combo_quality.addItem(desc, qid)
             self.quality_map[desc] = qid
 
+    # Standard Bilibili quality ladder (qn -> label); merged into API options
+    # so 360P / 480P / 720P / 1080P / 2K / 4K style entries are always offered.
+    STANDARD_QN = [
+        (127, "8K 超清"), (126, tr("杜比视界")), (125, "HDR 真彩"),
+        (120, "4K 超清"), (116, "1080P 60帧"), (112, "1080P 高码率"),
+        (80, "1080P 高清"), (74, "720P 60帧"), (64, "720P 高清"),
+        (32, "480P 清晰"), (16, "360P 流畅"),
+    ]
+
     def _on_formats(self, playurl):
         opts = resolver.quality_options(playurl)
         if not opts:
             self._set_default_qualities()
             return
-        for qid, desc in opts:
-            self.combo_quality.addItem(desc, qid)
-            self.quality_map[desc] = qid
+        merged = {qid: desc for qid, desc in opts}
+        for qid, desc in self.STANDARD_QN:
+            merged.setdefault(qid, tr(desc))
+        for qid, desc in sorted(merged.items(), key=lambda x: x[0], reverse=True):
+            self.combo_quality.addItem(tr(desc), qid)
+            self.quality_map[tr(desc)] = qid
         for audio in resolver.special_audio_options(playurl):
             label = "Hi-Res FLAC" if audio == "flac" else tr("Dolby 杜比音效")
             self.combo_audio.addItem(label, audio)
@@ -465,11 +467,6 @@ class QuickDownloadPage(QtWidgets.QWidget):
                 QtCore.Qt.CheckState.Checked if row in selected else QtCore.Qt.CheckState.Unchecked
             )
 
-    def browse_path(self):
-        path = QtWidgets.QFileDialog.getExistingDirectory(self, tr("选择保存位置"), self.line_path.text())
-        if path:
-            self.line_path.setText(path)
-
     def _update_naming_preview(self, *_):
         if not self.episodes:
             return
@@ -489,12 +486,15 @@ class QuickDownloadPage(QtWidgets.QWidget):
         if not eps:
             QtWidgets.QMessageBox.information(self, tr("提示"), tr("请至少勾选一个分集"))
             return
-        path = self.line_path.text().strip()
-        if not os.path.isdir(path):
-            QtWidgets.QMessageBox.warning(self, tr("保存位置无效"), tr("请先选择存在的下载目录"))
-            return
         settings = config.get_all()
-        settings["downloadPath"] = path
+        download_dir = settings.get("downloadPath") or ""
+        if not download_dir:
+            QtWidgets.QMessageBox.warning(
+                self, tr("未设置下载目录"),
+                tr("请先到「设置」页选择下载目录并保存"))
+            self.window().show_tab(3)
+            return
+        os.makedirs(download_dir, exist_ok=True)
         quality = self.combo_quality.currentData() or 127
         codec = self.combo_codec.currentData() or 7
         special = self.combo_audio.currentData() or None

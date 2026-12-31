@@ -56,15 +56,31 @@ def build_context(task, parent_title="", quality_desc="", uploader=""):
 
 
 def prepare_paths(settings, task, parent_title="", quality_desc="", uploader=""):
-    """Return (folder_path, base_name) using folder/naming templates."""
+    """Return (folder_path, base_name).
+
+    Files are saved directly into the user-chosen download directory (no
+    automatic subfolders); users create their own subfolders if they want.
+    """
     limit = not bool(settings.get("disable_title_length_limit", False))
     ctx = build_context(task, parent_title, quality_desc, uploader)
-    name_tpl = settings.get("naming_template") or "{page:03d}-{name}"
-    folder_name = sanitize(render("{title}", ctx, limit), limit)
-    base_name = render(name_tpl, ctx, limit)
+    title = ctx["title"]
+    name = ctx["name"]
+    try:
+        page = int(ctx["page"] or 1)
+    except (TypeError, ValueError):
+        page = 1
+    if not title:
+        base_name = render("{page:03d}-{name}", ctx, limit)
+    elif not name or name == title:
+        base_name = title
+    elif page > 1:
+        base_name = "{}-P{:03d}-{}".format(title, page, name)
+    else:
+        base_name = "{}-{}".format(title, name)
+    if limit:
+        base_name = base_name[:150]
     root = settings.get("downloadPath") or os.path.join(os.getcwd(), "Download")
-    folder = os.path.join(root, folder_name)
-    return folder, base_name
+    return root, base_name or "unnamed"
 
 
 FINAL_EXTENSIONS = (".mp4", ".flv", ".m4a", ".flac", ".webm", ".mkv", ".opus")

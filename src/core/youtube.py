@@ -132,7 +132,7 @@ def resolution_options(info):
         elif h >= 1440:
             label += " (2K)"
         elif h >= 1080:
-            label += " (高清)"
+            label += " (HD)"
         opts.append((h, label))
     return opts
 

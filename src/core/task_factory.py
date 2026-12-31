@@ -47,5 +47,6 @@ def build_download_tasks(info, episodes, settings, quality=127, codec=None,
             "ai_language": ai_language,
             "uploader": uploader,
             "skip_existing": bool(settings.get("skip_existing", True)),
+            "downloadPath": settings.get("downloadPath") or "",
         })
     return tasks

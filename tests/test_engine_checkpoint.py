@@ -103,7 +103,7 @@ def test_chunked_resume():
         }
         settings = {
             "downloadPath": tmpdir,
-            "naming_template": "{page:03d}-{name}", "chunk_threads": 4,
+            "chunk_threads": 4,
             "skip_existing": False,
         }
         t = DownloadTask(task, settings, PauseCB(), lambda: None)
@@ -116,7 +116,7 @@ def test_chunked_resume():
         assert t.request_pause(), "pause should be accepted (result={})".format(t.result)
         t.join(timeout=15)
         assert t.result == RESULT_PAUSED, t.result
-        first_path = os.path.join(tmpdir, "test", "001-test.mp4")
+        first_path = os.path.join(tmpdir, "test.mp4")
         ckpt = first_path + ".ckpt"
         assert os.path.isfile(ckpt), "checkpoint should exist after pause"
         saved = sum(r[2] for r in __import__("json").load(open(ckpt, encoding="utf-8"))["ranges"])

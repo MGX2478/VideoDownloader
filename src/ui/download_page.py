@@ -63,10 +63,16 @@ class DownloadPage(QtWidgets.QWidget):
         header.addWidget(self.lbl_summary, 1)
 
         self.btn_open = QtWidgets.QPushButton(tr("打开下载目录"))
+        self.btn_stop_all = QtWidgets.QPushButton(tr("全部停止"))
+        self.btn_clear_unfinished = QtWidgets.QPushButton(tr("清除未完成"))
         self.btn_clear = QtWidgets.QPushButton(tr("清空已完成"))
         self.btn_open.clicked.connect(self.open_folder)
+        self.btn_stop_all.clicked.connect(self.stop_all)
+        self.btn_clear_unfinished.clicked.connect(self.clear_unfinished)
         self.btn_clear.clicked.connect(self.clear_finished)
         header.addWidget(self.btn_open)
+        header.addWidget(self.btn_stop_all)
+        header.addWidget(self.btn_clear_unfinished)
         header.addWidget(self.btn_clear)
         root.addLayout(header)
 
@@ -82,6 +88,7 @@ class DownloadPage(QtWidgets.QWidget):
         root.addWidget(self.scroll, 1)
 
         self.tasks = []
+        self._zombies = []
         self.timer = QtCore.QTimer(self)
         self.timer.setInterval(600)
         self.timer.timeout.connect(self._schedule)
@@ -126,6 +133,8 @@ class DownloadPage(QtWidgets.QWidget):
 
     def _start(self, entry):
         data = entry["data"]
+        # Always use the current settings so a changed download directory in
+        # Settings applies to queued tasks that have not started yet.
         settings = config.get_all()
         data["temp_name"] = "{}_{}".format(data.get("name") or "task", os.getpid())
         thread = engine.DownloadTask(
@@ -269,6 +278,40 @@ class DownloadPage(QtWidgets.QWidget):
         if path and os.path.isdir(path):
             os.startfile(path)
 
+    def stop_all(self):
+        """Stop every unfinished task: pause running ones, hold queued ones."""
+        for entry in self.tasks:
+            st = entry["state"]
+            if st == "queued":
+                entry["state"] = "paused"
+                entry["widget"].set_task_state("paused")
+                entry["widget"].update_status(tr("已停止"))
+            elif st == "running" and entry["thread"]:
+                if entry["thread"].request_pause():
+                    entry["state"] = "pausing"
+                    entry["widget"].set_task_state("pausing")
+        self._update_summary()
+
+    def clear_unfinished(self):
+        """Remove every unfinished task from the list and delete partial files."""
+        for entry in list(self.tasks):
+            if entry["state"] in ("completed", "skipped"):
+                continue
+            if entry["state"] in ("running", "pausing", "restarting") and entry["thread"]:
+                entry["thread"].request_cancel()
+                self._zombies.append(entry["thread"])
+                entry["thread"] = None
+                # partial files are written by the still-running thread;
+                # clean them up after it has noticed the cancellation
+                QtCore.QTimer.singleShot(2000, lambda d=entry["data"]: self._remove_partial(d))
+            else:
+                self._remove_partial(entry["data"])
+            entry["data"]["_entry"] = None
+            entry["widget"].setParent(None)
+            entry["widget"].deleteLater()
+            self.tasks.remove(entry)
+        self._update_summary()
+
     def clear_finished(self):
         for entry in list(self.tasks):
             if entry["state"] in ("completed", "skipped"):
@@ -288,6 +331,7 @@ class DownloadPage(QtWidgets.QWidget):
     def shutdown(self):
         self.timer.stop()
         active = [e["thread"] for e in self.tasks if e["thread"] is not None]
+        active += [t for t in self._zombies if t is not None]
         for t in active:
             t.request_cancel()
         for t in active:

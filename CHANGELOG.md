@@ -1,5 +1,19 @@
 # VideoDownloader — Changelog
 
+## 1.1.0 (2026-12-31)
+
+### Added
+- **Stop all / Clear unfinished** buttons on the Downloads tab: stop every queued and in-progress task with one click, then clear them (partial temp files removed automatically). "Clear finished" remains for completed entries.
+- Standard quality ladder is always offered when available: **360P / 480P / 720P / 1080P / 2K / 4K / 8K** (merged with platform-provided options for Bilibili, YouTube and CN platforms).
+- Bilingual (Chinese + English) user guide included in the distribution zip.
+
+### Fixed
+- **Download directory now works reliably**: videos always go to the directory configured in Settings. The per-download "save location" override on the Input tab was removed (it could silently point tasks at a stale path), and queued tasks pick up directory changes made in Settings before they start.
+
+### Changed
+- Removed the file naming template setting; output filenames use a fixed, clear pattern, and no subfolders are created automatically — users organize files themselves.
+- Settings version bumped; existing users receive this update automatically via the built-in updater.
+
 ## 1.0.0 (2026-12-31) — Official v1.0 release
 
 The first release of the rebranded **VideoDownloader**. Version numbering restarts at 1.0; older internal builds (v2.x / v3.x) automatically receive this update through the built-in updater.

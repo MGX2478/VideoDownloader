@@ -74,7 +74,7 @@ class SettingsPage(QtWidgets.QWidget):
         pl = QtWidgets.QVBoxLayout(paths)
         pl.setContentsMargins(18, 16, 18, 16)
         pl.setSpacing(10)
-        t = QtWidgets.QLabel(tr("保存位置与命名"))
+        t = QtWidgets.QLabel(tr("保存位置"))
         t.setObjectName("cardTitle")
         pl.addWidget(t)
         row = QtWidgets.QHBoxLayout()
@@ -86,13 +86,7 @@ class SettingsPage(QtWidgets.QWidget):
         row.addWidget(self.btn_browse)
         row.addWidget(self.btn_open_dir)
         pl.addLayout(row)
-
-        row2 = QtWidgets.QHBoxLayout()
-        row2.addWidget(QtWidgets.QLabel(tr("文件命名")))
-        self.line_name_tpl = QtWidgets.QLineEdit()
-        row2.addWidget(self.line_name_tpl, 1)
-        pl.addLayout(row2)
-        tv = QtWidgets.QLabel(tr("每个视频/课程自动在下载目录内按标题建立子文件夹；文件命名可用变量：{title} 标题  {name} 分集名  {page:03d} 三位序号  {cid}  {date}  {quality}  {uploader}"))
+        tv = QtWidgets.QLabel(tr("视频将直接保存到所选下载目录；如需子文件夹，可在浏览对话框中自行进入或新建。"))
         tv.setObjectName("muted")
         tv.setWordWrap(True)
         pl.addWidget(tv)
@@ -270,7 +264,6 @@ class SettingsPage(QtWidgets.QWidget):
 
     def load(self):
         self.line_path.setText(config.get("downloadPath", ""))
-        self.line_name_tpl.setText(config.get("naming_template", "{page:03d}-{name}"))
         self.spin_concurrent.setValue(int(config.get("max_thread_count", 4)))
         self.spin_chunks.setValue(int(config.get("chunk_threads", 4)))
         self.chk_skip.setChecked(bool(config.get("skip_existing", True)))
@@ -302,7 +295,6 @@ class SettingsPage(QtWidgets.QWidget):
     def save(self, silent=False):
         config.set_many({
             "downloadPath": self.line_path.text().strip() or config.app_root() + "/Download",
-            "naming_template": self.line_name_tpl.text().strip() or "{page:03d}-{name}",
             "max_thread_count": self.spin_concurrent.value(),
             "chunk_threads": self.spin_chunks.value(),
             "skip_existing": self.chk_skip.isChecked(),

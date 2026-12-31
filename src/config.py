@@ -13,7 +13,7 @@ from vendor.Lib.bili_api.utils.passport import (
     gen_key,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __author__ = "MGX"
 
 
@@ -75,7 +75,6 @@ DEFAULTS = {
     "show_download_tip": True,
     "skip_existing": True,
     "convert_flv_to_mp4": True,
-    "naming_template": "{page:03d}-{name}",
     "youtube_proxy": "",
     "vod_cookiefile": "",
     "cookies_from_browser": "",
