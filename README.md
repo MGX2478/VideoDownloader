@@ -1,6 +1,10 @@
 # 视频下载器 · MGX Edition（Video Downloader）
 
-基于 [Majjcom/BiliDownloader](https://github.com/Majjcom/BiliDownloader)（MIT License）二次开发的 **B 站 + YouTube** 视频下载工具，支持 B 站**已购课程**，沿用原版朴素的顶部标签页 Qt 界面。程序主名为「视频下载器」，打包产物为 `VideoDownloader.exe`。
+基于 [Majjcom/BiliDownloader](https://github.com/Majjcom/BiliDownloader)（MIT License）二次开发的 **B 站 + YouTube** 视频下载工具，支持 B 站**已购课程**与国内主流长视频平台，沿用原版朴素的顶部标签页 Qt 界面。
+
+- 源码仓库：<https://github.com/MGX2478/VideoDownloader>
+- 程序下载：<https://github.com/MGX2478/VideoDownloader/releases/latest>（`VideoDownloader-vX.X.X.zip`）
+- **自动更新**：程序启动时自动检查新版本（24 小时一次，可在「关于」页手动「检查更新」）；确认后自动下载、替换、清理旧版并重启，配置与已下载内容保留
 
 > 本工具仅用于下载自己已购买或有权访问的内容，不提供任何绕过付费/会员鉴权的能力。使用已购课程、大会员清晰度等功能前，请在「设置」中扫码登录自己的 B 站账号。
 
@@ -67,7 +71,7 @@ _runtime\py310\python.exe src\main.py --headless --mode download --url "BV1GJ411
 :: 无头模式示例（YouTube）
 _runtime\py310\python.exe src\main.py --headless --mode download --url "https://www.youtube.com/watch?v=xxxx" --info --list-formats --proxy http://127.0.0.1:7890 --quality 1080 --download
 
-:: 打包为 dist\VideoDownloader\VideoDownloader.exe
+:: 打包为 dist\VideoDownloader\VideoDownloader.exe，随后压缩 dist\VideoDownloader 发布为 GitHub Release 资产 VideoDownloader-vX.X.X.zip
 build.bat
 ```
 

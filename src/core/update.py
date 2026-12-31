@@ -141,11 +141,12 @@ def download_update(url, dest_path, size=0, progress_cb=None, stop_flag=None):
     raise UpdateError("下载更新包失败：{}".format(last_err))
 
 
-def _update_bat_text(install_dir, stage_dir, exe_name):
+def _update_bat_text(install_dir, stage_dir, stage_root, exe_name):
     return """@echo off
 setlocal
 set "INSTALL={install}"
 set "STAGE={stage}"
+set "STAGE_ROOT={stage_root}"
 set "EXE={exe}"
 
 rem wait up to 30s for the running app to exit
@@ -168,9 +169,10 @@ if errorlevel 8 (
     exit /b 1
 )
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
+if exist "%STAGE_ROOT%" rmdir /s /q "%STAGE_ROOT%"
 start "" "%INSTALL%\\%EXE%"
 del "%~f0"
-""".format(install=install_dir, stage=stage_dir, exe=exe_name)
+""".format(install=install_dir, stage=stage_dir, stage_root=stage_root, exe=exe_name)
 
 
 def apply_update(zip_path, install_dir):
@@ -195,18 +197,23 @@ def apply_update(zip_path, install_dir):
         stage_dir = stage_root
     if not os.path.isfile(os.path.join(stage_dir, EXE_NAME)):
         raise UpdateError("更新包内容异常：未找到 {}".format(EXE_NAME))
-    bat_path = os.path.join(stage_root, "apply_update.bat")
+    bat_path = os.path.join(tempfile.gettempdir(), "apply_updater_VideoDownloader.bat")
+    # 注意：bat 必须放在暂存目录之外，否则 cmd 运行中会锁住该目录导致 rmdir 清理失败
     with open(bat_path, "w", encoding="gbk", errors="replace") as f:
-        f.write(_update_bat_text(install_dir, stage_dir, EXE_NAME))
+        f.write(_update_bat_text(install_dir, stage_dir, stage_root, EXE_NAME))
     flags = 0
     if sys.platform == "win32":
         flags = subprocess.CREATE_NO_WINDOW | getattr(subprocess, "DETACHED_PROCESS", 0)
     subprocess.Popen(
         ["cmd", "/c", bat_path],
-        cwd=stage_root, creationflags=flags,
+        cwd=tempfile.gettempdir(), creationflags=flags,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         close_fds=True,
     )
+    try:
+        os.remove(zip_path)
+    except OSError:
+        pass
     return True
 
 
