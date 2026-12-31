@@ -63,6 +63,7 @@ class TaskCard(Card):
     resume_requested = QtCore.Signal()
     restart_requested = QtCore.Signal()
     open_requested = QtCore.Signal()
+    quality_changed = QtCore.Signal(int, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -94,6 +95,10 @@ class TaskCard(Card):
         bottom = QtWidgets.QHBoxLayout()
         self.info = QtWidgets.QLabel("0 B / 0 B")
         self.info.setObjectName("muted")
+        self.combo_quality = QtWidgets.QComboBox()
+        self.combo_quality.setMinimumWidth(110)
+        self.combo_quality.setToolTip(tr("画质（仅排队/暂停中可改）"))
+        self.combo_quality.setFixedHeight(28)
         self.btn_pause = QtWidgets.QPushButton(tr("暂停"))
         self.btn_resume = QtWidgets.QPushButton(tr("继续"))
         self.btn_restart = QtWidgets.QPushButton(tr("重试"))
@@ -103,6 +108,7 @@ class TaskCard(Card):
             btn.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
         self.btn_resume.hide()
         bottom.addWidget(self.info, 1)
+        bottom.addWidget(self.combo_quality)
         bottom.addWidget(self.btn_pause)
         bottom.addWidget(self.btn_resume)
         bottom.addWidget(self.btn_restart)
@@ -113,6 +119,28 @@ class TaskCard(Card):
         self.btn_resume.clicked.connect(self.resume_requested.emit)
         self.btn_restart.clicked.connect(self.restart_requested.emit)
         self.btn_open.clicked.connect(self.open_requested.emit)
+        self._quality_current_desc = ""
+        self.combo_quality.currentIndexChanged.connect(self._on_quality_changed)
+
+    def setup_quality(self, options, current_value):
+        """Populate the per-task quality combo: options = [(value, label)]."""
+        self.combo_quality.blockSignals(True)
+        self.combo_quality.clear()
+        self._quality_current_desc = ""
+        for value, label in options:
+            self.combo_quality.addItem(tr(label), value)
+            if value == current_value:
+                self._quality_current_desc = tr(label)
+        idx = self.combo_quality.findData(current_value)
+        self.combo_quality.setCurrentIndex(idx if idx >= 0 else 0)
+        self.combo_quality.blockSignals(False)
+
+    def _on_quality_changed(self, index):
+        value = self.combo_quality.itemData(index)
+        desc = self.combo_quality.itemText(index)
+        if value is not None:
+            self._quality_current_desc = desc
+            self.quality_changed.emit(int(value), desc)
 
     def set_task_state(self, state):
         labels = {
@@ -131,6 +159,9 @@ class TaskCard(Card):
         self.badge.style().polish(self.badge)
         self.btn_pause.setVisible(state == "running")
         self.btn_resume.setVisible(state == "paused")
+        # quality is only editable before the task starts (queued / paused)
+        self.combo_quality.setEnabled(state in ("queued", "paused")
+                                      and self.combo_quality.count() > 0)
 
     def update_progress(self, done, total, speed=0, eta=0):
         if total > 0:

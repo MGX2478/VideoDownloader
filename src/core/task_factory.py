@@ -3,6 +3,38 @@ from . import naming
 
 FNVAL_BASE = 16 | 128 | 2048  # DASH | FourK | AV1
 
+# Bilibili qn ladder (engine picks the nearest available quality <= target).
+BILI_QUALITY_LADDER = [
+    (127, "最高可用"),
+    (120, "4K 超清"),
+    (116, "1080P 60帧"),
+    (112, "1080P 高码率"),
+    (80, "1080P 高清"),
+    (74, "720P 60帧"),
+    (64, "720P 高清"),
+    (32, "480P 清晰"),
+    (16, "360P 流畅"),
+]
+
+# Height ladder for YouTube / CN platforms (yt-dlp & you-get use pixel height).
+HEIGHT_QUALITY_LADDER = [
+    (0, "最高可用"),
+    (4320, "8K 超清"),
+    (2160, "4K 超清"),
+    (1440, "2K 超清"),
+    (1080, "1080P 高清"),
+    (720, "720P 高清"),
+    (480, "480P 清晰"),
+    (360, "360P 流畅"),
+]
+
+
+def quality_ladder_for_episode(ep):
+    """Return [(value, label)] appropriate for the episode's platform."""
+    if (ep or {}).get("type") in ("youtube", "vod"):
+        return HEIGHT_QUALITY_LADDER
+    return BILI_QUALITY_LADDER
+
 
 def compute_fnval(ultra=True, dolby=True):
     val = FNVAL_BASE

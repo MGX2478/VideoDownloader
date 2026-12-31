@@ -5,7 +5,7 @@ from PySide6 import QtCore, QtWidgets
 
 import config
 from i18n import tr
-from core import engine, naming
+from core import engine, naming, task_factory
 from ui.widgets import Card, TaskCard
 
 
@@ -105,12 +105,15 @@ class DownloadPage(QtWidgets.QWidget):
             parent = data.get("parent_title") or ep.get("title") or ""
             card = TaskCard(self)
             card.title.setText("{}  ·  {}".format(parent, name) if parent else name)
-            card.set_task_state("queued")
             card.update_status(tr("等待中"))
             card.pause_requested.connect(lambda t=data: self.pause_task(t))
             card.resume_requested.connect(lambda t=data: self.resume_task(t))
             card.restart_requested.connect(lambda t=data: self.restart_task(t))
             card.open_requested.connect(lambda t=data: self.open_task_folder(t))
+            card.quality_changed.connect(lambda q, d, t=data: self.change_quality(t, q, d))
+            card.setup_quality(task_factory.quality_ladder_for_episode(ep),
+                               data.get("quality", 0))
+            card.set_task_state("queued")
             self.list_layout.insertWidget(self.list_layout.count() - 1, card)
             entry = {"data": data, "widget": card, "state": "queued", "thread": None, "pending": None}
             data["_entry"] = entry
@@ -217,6 +220,14 @@ class DownloadPage(QtWidgets.QWidget):
             entry["widget"].set_task_state("queued")
             entry["widget"].update_status(tr("等待中"))
             self._update_summary()
+
+    def change_quality(self, data, value, desc):
+        """Apply a per-task quality change; only for tasks not started yet."""
+        entry = data.get("_entry")
+        if not entry or entry["state"] not in ("queued", "paused"):
+            return
+        data["quality"] = int(value)
+        data["quality_desc"] = desc
 
     def restart_task(self, data):
         entry = data.get("_entry")

@@ -506,6 +506,9 @@ class QuickDownloadPage(QtWidgets.QWidget):
             save_danmaku=self.chk_danmaku.isChecked(),
             special_audio=special, ai_language=ai_lang,
         )
+        # Confirmation step: review video info + quality/audio before downloading
+        if not self._confirm_submission(download_dir, len(eps)):
+            return
         self.download_page.push_tasks(tasks)
         mw = self.window()
         mw.show_tab(2)
@@ -513,6 +516,30 @@ class QuickDownloadPage(QtWidgets.QWidget):
             QtWidgets.QMessageBox.information(
                 mw, tr("已加入队列"), tr("已添加 {} 个下载任务，可在「下载队列」查看进度").format(len(tasks))
             )
+
+    def _confirm_submission(self, download_dir, ep_count):
+        """Show a summary of the pending download; return True when confirmed."""
+        info = self.info or {}
+        lines = [
+            tr("标题：{}").format(info.get("title") or ""),
+        ]
+        if info.get("uploader"):
+            lines.append(tr("UP 主 / 讲师：{}").format(info["uploader"]))
+        lines.append(tr("分集数：{}").format(ep_count))
+        lines.append(tr("画质：{}").format(self.combo_quality.currentText()))
+        if self.chk_audio_only.isChecked():
+            lines.append(tr("仅下载音频：是"))
+        if self.chk_danmaku.isChecked() and self.chk_danmaku.isEnabled():
+            lines.append(tr("下载弹幕 (ASS)：是"))
+        lines.append(tr("保存到：{}").format(download_dir))
+        box = QtWidgets.QMessageBox(self)
+        box.setWindowTitle(tr("确认下载"))
+        box.setIcon(QtWidgets.QMessageBox.Icon.Question)
+        box.setText(tr("确认以下设置加入下载队列？\n\n{}").format("\n".join(lines)))
+        yes = box.addButton(tr("确认下载"), QtWidgets.QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(tr("取消"), QtWidgets.QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        return box.clickedButton() is yes
 
 
 class MainWindow(QtWidgets.QMainWindow):
