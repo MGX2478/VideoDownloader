@@ -21,7 +21,7 @@ class AboutPage(QtWidgets.QWidget):
         vl.setContentsMargins(22, 20, 22, 20)
         vl.setSpacing(10)
 
-        brand = QtWidgets.QLabel("VideoDownloader  v{}".format(config.__version__))
+        brand = QtWidgets.QLabel("VideoDownloader  v{}".format(config.display_version()))
         brand.setObjectName("brand")
         vl.addWidget(brand)
         sub = QtWidgets.QLabel(tr("B 站 + YouTube · 已购课程下载 · 多线程断点续传 · 智能文件管理"))

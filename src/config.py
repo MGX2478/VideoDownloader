@@ -13,8 +13,16 @@ from vendor.Lib.bili_api.utils.passport import (
     gen_key,
 )
 
-__version__ = "1.0"
+__version__ = "1.0.0"
 __author__ = "MGX"
+
+
+def display_version():
+    """Version for UI display: '1.0.0' -> '1.0' (trims trailing .0)."""
+    parts = __version__.split(".")
+    while len(parts) > 2 and parts[-1] == "0":
+        parts.pop()
+    return ".".join(parts)
 
 _LOCK = threading.RLock()
 _MEM = None

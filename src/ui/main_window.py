@@ -518,7 +518,7 @@ class QuickDownloadPage(QtWidgets.QWidget):
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("VideoDownloader v{}".format(config.__version__))
+        self.setWindowTitle("VideoDownloader v{}".format(config.display_version()))
         self.setMinimumSize(1020, 680)
         self.resize(1180, 760)
         icon = QtGui.QIcon(config.resource_path("icon/icon.ico"))
@@ -546,7 +546,7 @@ class MainWindow(QtWidgets.QMainWindow):
             tl.addWidget(ico)
         b1 = QtWidgets.QLabel(APP_NAME)
         b1.setObjectName("brand")
-        b2 = QtWidgets.QLabel(tr("B 站 · YouTube · 腾讯视频 · 爱奇艺 · 芒果TV · 优酷 · v{}").format(config.__version__))
+        b2 = QtWidgets.QLabel(tr("B 站 · YouTube · 腾讯视频 · 爱奇艺 · 芒果TV · 优酷 · v{}").format(config.display_version()))
         b2.setObjectName("muted")
         tl.addWidget(b1)
         tl.addWidget(b2)
