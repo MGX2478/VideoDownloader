@@ -138,6 +138,8 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+        # NoEditTriggers blocks checkbox clicks, so toggle per-row via clicks.
+        self.table.itemClicked.connect(self._toggle_episode_check)
         self.table.setMaximumHeight(220)
         el.addWidget(self.table)
         root.addWidget(self.eps_card)
@@ -421,6 +423,15 @@ class QuickDownloadPage(QtWidgets.QWidget):
                 self.combo_ai.addItem(title, item.get("lang"))
                 self.ai_title_map[title] = item.get("lang")
         self._update_naming_preview()
+
+    def _toggle_episode_check(self, item):
+        """Clicking anywhere in a row toggles that episode's checkbox
+        (NoEditTriggers disables direct checkbox clicks)."""
+        it = self.table.item(item.row(), 0)
+        if it is None or not (it.flags() & QtCore.Qt.ItemFlag.ItemIsUserCheckable):
+            return
+        it.setCheckState(QtCore.Qt.CheckState.Unchecked if it.checkState() == QtCore.Qt.CheckState.Checked
+                         else QtCore.Qt.CheckState.Checked)
 
     def select_all(self):
         for row in range(self.table.rowCount()):

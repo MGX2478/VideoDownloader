@@ -81,6 +81,8 @@ class CourseDetailDialog(QtWidgets.QDialog):
         self.table.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+        # NoEditTriggers blocks direct checkbox clicks, so toggle per-row via clicks.
+        self.table.itemClicked.connect(self._toggle_lesson_check)
         self.table.setMaximumHeight(220)
         el.addWidget(self.table)
         root.addWidget(self.eps_card, 1)
@@ -217,6 +219,21 @@ class CourseDetailDialog(QtWidgets.QDialog):
 
     def _on_error(self, err):
         self.lbl_loading.setText(tr("课程信息加载失败：{}").format(err))
+
+    def _toggle_lesson_check(self, item):
+        """Clicking anywhere in a row toggles that lesson's checkbox, then
+        refresh the confirm button (NoEditTriggers disables checkbox clicks)."""
+        it = self.table.item(item.row(), 0)
+        if it is None or not (it.flags() & QtCore.Qt.ItemFlag.ItemIsUserCheckable):
+            return
+        it.setCheckState(QtCore.Qt.CheckState.Unchecked if it.checkState() == QtCore.Qt.CheckState.Checked
+                         else QtCore.Qt.CheckState.Checked)
+        self._update_confirm_enabled()
+
+    def _update_confirm_enabled(self):
+        self.btn_confirm.setEnabled(any(
+            self.table.item(r, 0).checkState() == QtCore.Qt.CheckState.Checked
+            for r in range(self.table.rowCount())))
 
     def _select_all(self):
         for r in range(self.table.rowCount()):
