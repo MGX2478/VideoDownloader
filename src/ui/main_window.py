@@ -307,10 +307,12 @@ class QuickDownloadPage(QtWidgets.QWidget):
     def _fill_episodes(self):
         self.table.setRowCount(len(self.episodes))
         for i, ep in enumerate(self.episodes):
-            c0 = QtWidgets.QTableWidgetItem()
-            c0.setFlags(QtCore.Qt.ItemFlag.ItemIsUserCheckable | QtCore.Qt.ItemFlag.ItemIsEnabled)
-            c0.setCheckState(QtCore.Qt.CheckState.Checked if ep.get("status", 1) == 1 else QtCore.Qt.CheckState.Unchecked)
-            self.table.setItem(i, 0, c0)
+            # Real QCheckBox widget: its own clicks work natively (item-based
+            # check indicators don't toggle with NoEditTriggers).
+            cb = QtWidgets.QCheckBox()
+            cb.setChecked(ep.get("status", 1) == 1)
+            cb.setStyleSheet("margin-left:auto;margin-right:auto;")
+            self.table.setCellWidget(i, 0, cb)
             self.table.setItem(i, 1, QtWidgets.QTableWidgetItem(str(ep.get("page", i + 1))))
             self.table.setItem(i, 2, QtWidgets.QTableWidgetItem(ep.get("name") or ""))
             tail = naming.format_duration(ep.get("duration"))
@@ -320,6 +322,10 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.table.resizeRowsToContents()
         self.btn_submit.setEnabled(True)
         self._update_naming_preview()
+
+    def _check_widget(self, row):
+        w = self.table.cellWidget(row, 0)
+        return w if isinstance(w, QtWidgets.QCheckBox) else None
 
     def _load_formats(self):
         if not self.episodes:
@@ -425,27 +431,28 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self._update_naming_preview()
 
     def _toggle_episode_check(self, item):
-        """Clicking anywhere in a row toggles that episode's checkbox
-        (NoEditTriggers disables direct checkbox clicks)."""
-        it = self.table.item(item.row(), 0)
-        if it is None or not (it.flags() & QtCore.Qt.ItemFlag.ItemIsUserCheckable):
-            return
-        it.setCheckState(QtCore.Qt.CheckState.Unchecked if it.checkState() == QtCore.Qt.CheckState.Checked
-                         else QtCore.Qt.CheckState.Checked)
+        """Clicking a non-checkbox cell toggles that row's checkbox widget."""
+        cb = self._check_widget(item.row())
+        if cb is not None:
+            cb.setChecked(not cb.isChecked())
 
     def select_all(self):
         for row in range(self.table.rowCount()):
-            self.table.item(row, 0).setCheckState(QtCore.Qt.CheckState.Checked)
+            cb = self._check_widget(row)
+            if cb is not None:
+                cb.setChecked(True)
 
     def clear_selection(self):
         for row in range(self.table.rowCount()):
-            self.table.item(row, 0).setCheckState(QtCore.Qt.CheckState.Unchecked)
+            cb = self._check_widget(row)
+            if cb is not None:
+                cb.setChecked(False)
 
     def invert_selection(self):
         for row in range(self.table.rowCount()):
-            item = self.table.item(row, 0)
-            item.setCheckState(QtCore.Qt.CheckState.Unchecked if item.checkState() == QtCore.Qt.CheckState.Checked
-                               else QtCore.Qt.CheckState.Checked)
+            cb = self._check_widget(row)
+            if cb is not None:
+                cb.setChecked(not cb.isChecked())
 
     def apply_range(self):
         text = self.line_range.text().strip()
@@ -473,9 +480,9 @@ class QuickDownloadPage(QtWidgets.QWidget):
             QtWidgets.QMessageBox.warning(self, tr("选集格式错误"), tr("请输入如 1-3,5,8-10 的序号，且不超过总集数"))
             return
         for row in range(total):
-            self.table.item(row, 0).setCheckState(
-                QtCore.Qt.CheckState.Checked if row in selected else QtCore.Qt.CheckState.Unchecked
-            )
+            cb = self._check_widget(row)
+            if cb is not None:
+                cb.setChecked(row in selected)
 
     def _update_naming_preview(self, *_):
         if not self.episodes:
@@ -488,8 +495,12 @@ class QuickDownloadPage(QtWidgets.QWidget):
         self.lbl_preview_name.setText(tr("保存为：{}\\{}.mp4").format(os.path.basename(folder), base))
 
     def selected_episodes(self):
-        return [ep for i, ep in enumerate(self.episodes)
-                if self.table.item(i, 0).checkState() == QtCore.Qt.CheckState.Checked]
+        eps = []
+        for i, ep in enumerate(self.episodes):
+            cb = self._check_widget(i)
+            if cb is not None and cb.isChecked():
+                eps.append(ep)
+        return eps
 
     def submit(self):
         eps = self.selected_episodes()

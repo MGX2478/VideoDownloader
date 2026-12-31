@@ -202,52 +202,55 @@ class CourseDetailDialog(QtWidgets.QDialog):
     def _fill_table(self, paid):
         self.table.setRowCount(len(self.episodes))
         for i, ep in enumerate(self.episodes):
-            c0 = QtWidgets.QTableWidgetItem()
-            c0.setFlags(QtCore.Qt.ItemFlag.ItemIsUserCheckable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+            # Real QCheckBox widget: its own clicks work natively (item-based
+            # check indicators don't toggle with NoEditTriggers).
             downloadable = paid or ep.get("status", 1) == 1
-            c0.setCheckState(QtCore.Qt.CheckState.Checked if downloadable else QtCore.Qt.CheckState.Unchecked)
-            self.table.setItem(i, 0, c0)
+            cb = QtWidgets.QCheckBox()
+            cb.setChecked(downloadable)
+            cb.setStyleSheet("margin-left:auto;margin-right:auto;")
+            cb.toggled.connect(self._update_confirm_enabled)
+            self.table.setCellWidget(i, 0, cb)
             self.table.setItem(i, 1, QtWidgets.QTableWidgetItem(str(ep.get("page", i + 1))))
             name = ep.get("name") or ""
             if not downloadable:
                 name += "  ·  " + tr("未购买（仅试看）")
             self.table.setItem(i, 2, QtWidgets.QTableWidgetItem(name))
         self.table.resizeRowsToContents()
-        self.btn_confirm.setEnabled(any(
-            self.table.item(r, 0).checkState() == QtCore.Qt.CheckState.Checked
-            for r in range(self.table.rowCount())))
+        self._update_confirm_enabled()
+
+    def _check_widget(self, row):
+        w = self.table.cellWidget(row, 0)
+        return w if isinstance(w, QtWidgets.QCheckBox) else None
 
     def _on_error(self, err):
         self.lbl_loading.setText(tr("课程信息加载失败：{}").format(err))
 
     def _toggle_lesson_check(self, item):
-        """Clicking anywhere in a row toggles that lesson's checkbox, then
-        refresh the confirm button (NoEditTriggers disables checkbox clicks)."""
-        it = self.table.item(item.row(), 0)
-        if it is None or not (it.flags() & QtCore.Qt.ItemFlag.ItemIsUserCheckable):
-            return
-        it.setCheckState(QtCore.Qt.CheckState.Unchecked if it.checkState() == QtCore.Qt.CheckState.Checked
-                         else QtCore.Qt.CheckState.Checked)
-        self._update_confirm_enabled()
+        """Clicking a non-checkbox cell toggles that lesson's checkbox widget."""
+        cb = self._check_widget(item.row())
+        if cb is not None:
+            cb.setChecked(not cb.isChecked())
 
     def _update_confirm_enabled(self):
         self.btn_confirm.setEnabled(any(
-            self.table.item(r, 0).checkState() == QtCore.Qt.CheckState.Checked
+            (self._check_widget(r) is not None and self._check_widget(r).isChecked())
             for r in range(self.table.rowCount())))
 
     def _select_all(self):
         for r in range(self.table.rowCount()):
-            self.table.item(r, 0).setCheckState(QtCore.Qt.CheckState.Checked)
-        self.btn_confirm.setEnabled(True)
+            cb = self._check_widget(r)
+            if cb is not None:
+                cb.setChecked(True)
 
     def _clear_all(self):
         for r in range(self.table.rowCount()):
-            self.table.item(r, 0).setCheckState(QtCore.Qt.CheckState.Unchecked)
-        self.btn_confirm.setEnabled(False)
+            cb = self._check_widget(r)
+            if cb is not None:
+                cb.setChecked(False)
 
     def _confirm_download(self):
         eps = [ep for i, ep in enumerate(self.episodes)
-               if self.table.item(i, 0).checkState() == QtCore.Qt.CheckState.Checked]
+               if self._check_widget(i) is not None and self._check_widget(i).isChecked()]
         if not eps:
             QtWidgets.QMessageBox.information(self, tr("提示"), tr("请至少勾选一个课时"))
             return
