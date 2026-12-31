@@ -58,8 +58,9 @@ def build_context(task, parent_title="", quality_desc="", uploader=""):
 def prepare_paths(settings, task, parent_title="", quality_desc="", uploader=""):
     """Return (folder_path, base_name).
 
-    Files are saved directly into the user-chosen download directory (no
-    automatic subfolders); users create their own subfolders if they want.
+    Files are named after the video/episode's own title only (no parent-title
+    prefix, no page numbers) and saved directly into the user-chosen download
+    directory (no automatic subfolders); users create their own subfolders.
     """
     limit = not bool(settings.get("disable_title_length_limit", False))
     ctx = build_context(task, parent_title, quality_desc, uploader)
@@ -69,14 +70,12 @@ def prepare_paths(settings, task, parent_title="", quality_desc="", uploader="")
         page = int(ctx["page"] or 1)
     except (TypeError, ValueError):
         page = 1
-    if not title:
-        base_name = render("{page:03d}-{name}", ctx, limit)
-    elif not name or name == title:
+    if name and name != "unnamed":
+        base_name = name
+    elif title:
         base_name = title
-    elif page > 1:
-        base_name = "{}-P{:03d}-{}".format(title, page, name)
     else:
-        base_name = "{}-{}".format(title, name)
+        base_name = "第{:03d}集".format(page)
     if limit:
         base_name = base_name[:150]
     root = settings.get("downloadPath") or os.path.join(os.getcwd(), "Download")

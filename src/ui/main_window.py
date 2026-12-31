@@ -392,26 +392,25 @@ class QuickDownloadPage(QtWidgets.QWidget):
             self.combo_quality.addItem(desc, qid)
             self.quality_map[desc] = qid
 
-    # Standard Bilibili quality ladder (qn -> label); merged into API options
-    # so 360P / 480P / 720P / 1080P / 2K / 4K style entries are always offered.
-    STANDARD_QN = [
-        (127, "8K 超清"), (126, tr("杜比视界")), (125, "HDR 真彩"),
-        (120, "4K 超清"), (116, "1080P 60帧"), (112, "1080P 高码率"),
-        (80, "1080P 高清"), (74, "720P 60帧"), (64, "720P 高清"),
-        (32, "480P 清晰"), (16, "360P 流畅"),
-    ]
+    # Quality options are now built strictly from the streams actually present
+    # in the playurl response (see _on_formats / resolver.available_qualities).
 
     def _on_formats(self, playurl):
         opts = resolver.quality_options(playurl)
         if not opts:
             self._set_default_qualities()
             return
-        merged = {qid: desc for qid, desc in opts}
-        for qid, desc in self.STANDARD_QN:
-            merged.setdefault(qid, tr(desc))
+        desc_map = {qid: desc for qid, desc in opts}
+        # Offer ONLY qualities actually present in the response streams, plus
+        # "best available". support_formats lists VIP-only tiers too, and
+        # selecting one of those used to silently download a lower quality.
+        avail = resolver.available_qualities(playurl)
+        merged = {127: tr("最高可用")}
+        for qid in sorted(avail, reverse=True):
+            merged[qid] = tr(desc_map.get(qid) or "画质 {}".format(qid))
         for qid, desc in sorted(merged.items(), key=lambda x: x[0], reverse=True):
-            self.combo_quality.addItem(tr(desc), qid)
-            self.quality_map[tr(desc)] = qid
+            self.combo_quality.addItem(desc, qid)
+            self.quality_map[desc] = qid
         for audio in resolver.special_audio_options(playurl):
             label = "Hi-Res FLAC" if audio == "flac" else tr("Dolby 杜比音效")
             self.combo_audio.addItem(label, audio)

@@ -152,6 +152,7 @@ class CourseDetailDialog(QtWidgets.QDialog):
             self.lbl_warn.setText("\n".join(warns))
             self.lbl_warn.show()
         self._fill_table(paid)
+        self._load_real_qualities()
         url = info.get("cover") or ""
         if url:
             if url.startswith("//"):
@@ -159,6 +160,38 @@ class CourseDetailDialog(QtWidgets.QDialog):
             fetch = AsyncFetch(load_pixmap, url, 220, 132, PLACEHOLDER, parent=self)
             fetch.finished_ok.connect(self._set_cover)
             fetch.start()
+
+    def _load_real_qualities(self):
+        """Fetch the playurl for the first episode so the quality combo only
+        offers qualities this account can actually download."""
+        ep = next((e for e in self.episodes if e.get("cid")), None)
+        if not ep:
+            return
+        fnval = task_factory.compute_fnval(
+            bool(config.get("ultra_resolution", True)),
+            bool(config.get("pull_dolby_audio", True)),
+        )
+        self.quality_fetch = AsyncFetch(
+            resolver.get_playurl, ep, fnval, None, config.get_passport(), parent=self)
+        self.quality_fetch.finished_ok.connect(self._on_real_qualities)
+        self.quality_fetch.start()
+
+    def _on_real_qualities(self, playurl):
+        avail = resolver.available_qualities(playurl)
+        if not avail:
+            return
+        desc_map = {qid: desc for qid, desc in resolver.quality_options(playurl)}
+        current = self.combo_quality.currentData()
+        self.combo_quality.clear()
+        merged = {127: tr("最高可用")}
+        for qid in sorted(avail, reverse=True):
+            merged[qid] = tr(desc_map.get(qid) or "画质 {}".format(qid))
+        for qid, label in sorted(merged.items(), key=lambda x: x[0], reverse=True):
+            self.combo_quality.addItem(label, qid)
+        if current is not None:
+            idx = self.combo_quality.findData(current)
+            if idx >= 0:
+                self.combo_quality.setCurrentIndex(idx)
 
     def _set_cover(self, pix):
         if pix:

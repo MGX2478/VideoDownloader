@@ -55,6 +55,10 @@ _EN = {
         "Recognized \"my purchased courses\", switching to the course list…",
     "未找到可下载的分集": "No downloadable episodes found",
     "UP 主 / 讲师：{}": "Uploader: {}",
+    "已选定画质 qn{}": "Selected quality qn{}",
+    "所选画质不可用，已自动降至可用最高档 qn{}（请求：{}）":
+        "Requested quality unavailable; fell back to best available qn{} (requested: {})",
+    "画质 {}": "Quality {}",
     "{} 个分集": "{} episodes",
     "已购买": "Purchased", "未购买（仅试看）": "Not purchased (preview only)",
     "查看详情 / 下载": "Details / Download",

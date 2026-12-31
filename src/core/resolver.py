@@ -548,6 +548,40 @@ def quality_options(playurl):
     return sorted(((k, v) for k, v in seen.items()), key=lambda x: x[0], reverse=True)
 
 
+def available_qualities(playurl):
+    """Qualities actually downloadable from this playurl response.
+
+    support_formats / accept_quality advertise every quality the format
+    supports (including VIP-only tiers), but dash.video / durls / durl only
+    contain streams the current account can really fetch. The GUI must offer
+    only the latter, otherwise a chosen quality silently degrades.
+    """
+    ids = set()
+    dash = playurl.get("dash") or {}
+    for v in dash.get("video") or []:
+        try:
+            qid = int(v.get("id") or 0)
+        except (TypeError, ValueError):
+            continue
+        if qid > 0:
+            ids.add(qid)
+    for x in playurl.get("durls") or []:
+        try:
+            qid = int(x.get("quality") or 0)
+        except (TypeError, ValueError):
+            continue
+        if qid > 0:
+            ids.add(qid)
+    if not ids and (playurl.get("durl") or []):
+        try:
+            qid = int(playurl.get("quality") or 0)
+        except (TypeError, ValueError):
+            qid = 0
+        if qid > 0:
+            ids.add(qid)
+    return ids
+
+
 def special_audio_options(playurl):
     audio = []
     dash = playurl.get("dash") or {}

@@ -444,8 +444,18 @@ class DownloadTask(threading.Thread):
         if codec:
             for v in candidates:
                 if int(v.get("codecid", 0)) == int(codec):
-                    return v
-        return candidates[0]
+                    chosen = v
+                    break
+            else:
+                chosen = candidates[0]
+        else:
+            chosen = candidates[0]
+        want_desc = self.task.get("quality_desc") or "最高可用"
+        if want_quality and q != want_quality:
+            self._status("所选画质不可用，已自动降至可用最高档 qn{}（请求：{}）".format(q, want_desc))
+        else:
+            self._status("已选定画质 qn{}".format(q))
+        return chosen
 
     def _select_dash_audio(self, dash):
         special = self.task.get("special_audio")
@@ -515,10 +525,14 @@ class DownloadTask(threading.Thread):
             raise RuntimeError("FLV/MP4 直连格式暂不支持仅下载音频，请取消该选项")
         durls = sorted(durls, key=lambda x: x.get("order") or x.get("quality") or 0)
         want_quality = int(self.task.get("quality") or 0)
-        if want_quality > 0:
+        if want_quality > 0 and len(durls) > 1 and all(x.get("quality") for x in durls):
+            # Multi-quality list (durls): pick the closest available tier.
             qs = [int(x.get("quality") or 0) for x in durls]
             q = max((x for x in qs if x <= want_quality), default=min(qs))
             durls = [x for x in durls if int(x.get("quality") or 0) == q]
+        # Single-quality durl responses carry the quality only at the top
+        # level (segments have no quality key); the API already returned the
+        # only fetchable tier, so keep it as-is.
         urls = []
         for item in durls:
             segs = item.get("durl") or ([item] if item.get("url") else [])
